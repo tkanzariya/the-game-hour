@@ -168,6 +168,12 @@ export default function OpsEventDetailPage() {
               {event.on_google_calendar ? 'Update Calendar' : 'Add to Google Calendar'}
             </button>
           ) : null}
+          {!editing && event.event_status !== 'cancelled' ? (
+            <Link to={`${ROUTES.opsEvents}/${event.id}/invoice`} className="btn gap-2">
+              <Icon name="clipboard-list" size="sm" />
+              Invoice
+            </Link>
+          ) : null}
           <button
             type="button"
             className="btn"

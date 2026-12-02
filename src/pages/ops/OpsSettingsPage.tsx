@@ -1,4 +1,5 @@
 import { AdminBookingAlerts } from './AdminWebsitePages'
+import { InvoiceSettings } from '@/components/ops/invoices/InvoiceSettings'
 import { useOpsAuth } from '@/lib/ops/auth'
 import { getSiteInfo } from '@/lib/content/company'
 
@@ -7,7 +8,7 @@ export default function OpsSettingsPage() {
   const site = getSiteInfo()
 
   return (
-    <div className="flex max-w-xl flex-col gap-4">
+    <div className="flex max-w-3xl flex-col gap-4">
       <h1 className="font-heading text-2xl font-semibold">Settings</h1>
       <section className="card card-border bg-base-100">
         <div className="card-body">
@@ -20,6 +21,7 @@ export default function OpsSettingsPage() {
         </div>
       </section>
       <AdminBookingAlerts />
+      <InvoiceSettings />
     </div>
   )
 }

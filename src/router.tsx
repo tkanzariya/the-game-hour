@@ -5,6 +5,7 @@ import OpsLoginPage from '@/pages/ops/OpsLoginPage'
 import OpsDashboardPage from '@/pages/ops/OpsDashboardPage'
 import OpsEventsPage from '@/pages/ops/OpsEventsPage'
 import OpsEventDetailPage from '@/pages/ops/OpsEventDetailPage'
+import OpsInvoicePage from '@/pages/ops/OpsInvoicePage'
 import OpsCalendarPage from '@/pages/ops/OpsCalendarPage'
 import OpsPaymentsPage from '@/pages/ops/OpsPaymentsPage'
 import OpsFinancePage from '@/pages/ops/OpsFinancePage'
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
           { path: 'statistics', element: <AdminStatistics /> },
           { path: 'events', element: <OpsEventsPage /> },
           { path: 'events/:id', element: <OpsEventDetailPage /> },
+          { path: 'events/:id/invoice', element: <OpsInvoicePage /> },
           { path: 'calendar', element: <OpsCalendarPage /> },
           { path: 'payments', element: <OpsPaymentsPage /> },
           { path: 'finance', element: <OpsFinancePage /> },

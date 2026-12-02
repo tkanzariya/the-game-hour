@@ -14,6 +14,13 @@ import type {
   InventoryPurchaseInput,
   InventoryTotals,
   OpsGameInput,
+  InvoiceData,
+  InvoiceFieldErrors,
+  InvoiceInput,
+  InvoiceProfile,
+  InvoiceProfileErrors,
+  InvoiceRecord,
+  InvoiceSend,
   OpsInquiry,
   OpsInquiryFieldErrors,
   OpsInquiryInput,
@@ -602,4 +609,223 @@ export function deleteInventoryAdjustment(id: number, csrf: string): Promise<Inv
 
 export function inventoryInvoiceUrl(purchaseId: number, download = false): string {
   return `${INVENTORY_URL}?resource=invoice&id=${purchaseId}${download ? '&download=1' : ''}`
+}
+
+/* ----------------------------------------------------------------- invoices */
+
+const INVOICES_URL = '/cms/api/ops/invoices.php'
+
+export async function loadInvoiceData(
+  eventId: number | string,
+): Promise<({ ok: true } & InvoiceData) | { ok: false; error: string; notFound?: boolean }> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?event_id=${encodeURIComponent(String(eventId))}`)
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return {
+        ok: false,
+        error: String(data.error ?? 'Could not load the invoice.'),
+        notFound: res.status === 404,
+      }
+    }
+    return { ok: true, ...(data as unknown as InvoiceData) }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export type InvoiceSaveResult =
+  | {
+      ok: true
+      invoice: InvoiceRecord
+      sends: InvoiceSend[]
+      /** null when the event price was not asked to change. */
+      eventPriceUpdated: boolean | null
+    }
+  | { ok: false; error: string; fieldErrors?: InvoiceFieldErrors }
+
+export async function saveInvoice(
+  eventId: number | string,
+  input: InvoiceInput,
+  csrf: string,
+): Promise<InvoiceSaveResult> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?event_id=${encodeURIComponent(String(eventId))}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify(input),
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok || !data.invoice) {
+      return {
+        ok: false,
+        error: String(data.error ?? 'Could not save the invoice.'),
+        fieldErrors: (data.errors as InvoiceFieldErrors | undefined) ?? undefined,
+      }
+    }
+    return {
+      ok: true,
+      invoice: data.invoice as InvoiceRecord,
+      sends: (data.sends as InvoiceSend[]) ?? [],
+      eventPriceUpdated:
+        typeof data.event_price_updated === 'boolean' ? data.event_price_updated : null,
+    }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export type InvoiceEmailInput = {
+  to: string
+  subject: string
+  message: string
+  paymentState: import('./invoice').PaymentState
+  due: number
+}
+
+export async function sendInvoiceEmail(
+  eventId: number | string,
+  email: InvoiceEmailInput,
+  pdf: Blob,
+  filename: string,
+  csrf: string,
+): Promise<
+  | { ok: true; sends: InvoiceSend[] }
+  | {
+      ok: false
+      error: string
+      fieldErrors?: Partial<Record<'to' | 'subject' | 'message' | 'pdf', string>>
+    }
+> {
+  try {
+    const form = new FormData()
+    form.set('to', email.to)
+    form.set('subject', email.subject)
+    form.set('message', email.message)
+    form.set('payment_state', email.paymentState)
+    form.set('due', String(email.due))
+    form.set('pdf', pdf, filename)
+    const res = await opsFetch(
+      `${INVOICES_URL}?event_id=${encodeURIComponent(String(eventId))}&action=send`,
+      { method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: form },
+    )
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return {
+        ok: false,
+        error: String(data.error ?? 'The email could not be sent.'),
+        fieldErrors: data.errors as Record<string, string> | undefined,
+      }
+    }
+    return { ok: true, sends: (data.sends as InvoiceSend[]) ?? [] }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function loadInvoiceProfile(): Promise<
+  { ok: true; profile: InvoiceProfile; hasSignature: boolean } | { ok: false; error: string }
+> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=profile`)
+    const data = await readJson(res)
+    if (!res.ok || !data.ok || !data.profile) {
+      return { ok: false, error: String(data.error ?? 'Could not load the invoice settings.') }
+    }
+    return {
+      ok: true,
+      profile: data.profile as InvoiceProfile,
+      hasSignature: Boolean(data.has_signature),
+    }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function saveInvoiceProfile(
+  profile: InvoiceProfile,
+  csrf: string,
+): Promise<
+  | { ok: true; profile: InvoiceProfile; hasSignature: boolean }
+  | { ok: false; error: string; fieldErrors?: InvoiceProfileErrors }
+> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify(profile),
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok || !data.profile) {
+      return {
+        ok: false,
+        error: String(data.error ?? 'Could not save the settings.'),
+        fieldErrors: (data.errors as InvoiceProfileErrors | undefined) ?? undefined,
+      }
+    }
+    return {
+      ok: true,
+      profile: data.profile as InvoiceProfile,
+      hasSignature: Boolean(data.has_signature),
+    }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function uploadInvoiceSignature(
+  file: File,
+  csrf: string,
+): Promise<{ ok: true; hasSignature: boolean } | { ok: false; error: string }> {
+  try {
+    const form = new FormData()
+    form.set('signature', file)
+    const res = await opsFetch(`${INVOICES_URL}?resource=signature`, {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': csrf },
+      body: form,
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'Could not upload the signature.') }
+    }
+    return { ok: true, hasSignature: Boolean(data.has_signature) }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function removeInvoiceSignature(
+  csrf: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=signature`, {
+      method: 'DELETE',
+      headers: { 'X-CSRF-Token': csrf },
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'Could not remove the signature.') }
+    }
+    return { ok: true }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+/** The signature as a data URL (for the PDF and its preview), or null when none is uploaded. */
+export async function fetchInvoiceSignature(): Promise<string | null> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=signature`)
+    if (!res.ok) return null
+    const blob = await res.blob()
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null)
+      reader.onerror = () => resolve(null)
+      reader.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
 }

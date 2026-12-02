@@ -338,3 +338,74 @@ export type OpsEventPatch = {
   game_ids?: number[]
   team_ids?: number[]
 }
+
+/* ----------------------------------------------------------------- invoices */
+
+export type InvoiceProfile = {
+  company_name: string
+  email: string
+  phone: string
+  website: string
+  gstin: string
+  signatory: string
+  upi_id: string
+  upi_name: string
+  bank_name: string
+  bank_account_name: string
+  bank_account_number: string
+  bank_ifsc: string
+  terms: string
+}
+
+export type InvoiceProfileErrors = Partial<Record<keyof InvoiceProfile, string>>
+
+export type InvoiceRecord = {
+  id: number
+  event_id: number
+  invoice_number: string
+  invoice_date: string
+  item_name: string
+  hours: number | null
+  gst_mode: import('./invoice').GstMode
+  amount: number
+  bill_name: string
+  bill_address: string
+  bill_phone: string
+  bill_email: string
+  total: number
+}
+
+export type InvoiceInput = {
+  invoice_number: string
+  invoice_date: string
+  item_name: string
+  hours: string
+  gst_mode: import('./invoice').GstMode
+  amount: string
+  bill_name: string
+  bill_address: string
+  bill_phone: string
+  bill_email: string
+  /** Also set the event price to the invoice total (GST included). */
+  sync_event_price: boolean
+}
+
+export type InvoiceFieldErrors = Partial<Record<keyof InvoiceInput, string>>
+
+export type InvoiceSend = {
+  sent_at: string | null
+  sent_to: string
+  subject: string
+  payment_state: import('./invoice').PaymentState
+  total: number
+  due: number
+}
+
+export type InvoiceData = {
+  invoice: InvoiceRecord | null
+  suggested_number: string
+  sends: InvoiceSend[]
+  mail_ready: boolean
+  profile: InvoiceProfile
+  has_signature: boolean
+}
