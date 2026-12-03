@@ -17,8 +17,10 @@ import {
   fetchTeam,
   syncEventToCalendar,
   updateEvent,
+  loadInvoiceBrief,
 } from '@/lib/ops/api'
 import { useOpsAuth } from '@/lib/ops/auth'
+import { CHANNEL_LABEL } from '@/lib/ops/invoice'
 import { useOpsToast } from '@/lib/ops/toast'
 import {
   ageGroupLabel,
@@ -31,6 +33,7 @@ import {
   timeInputValue,
 } from '@/lib/ops/format'
 import type {
+  InvoiceBrief,
   OpsEventDetail,
   OpsEventPatch,
   OpsGame,
@@ -52,6 +55,18 @@ export default function OpsEventDetailPage() {
   const { notify } = useOpsToast()
   const [calendarBusy, setCalendarBusy] = useState(false)
   const [calendarError, setCalendarError] = useState<string | null>(null)
+  // undefined while loading (or if it could not be read), null when there is no invoice yet.
+  const [invoice, setInvoice] = useState<InvoiceBrief | null | undefined>(undefined)
+
+  useEffect(() => {
+    let cancelled = false
+    void loadInvoiceBrief(id).then((result) => {
+      if (!cancelled) setInvoice(result.ok ? result.brief : undefined)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [id])
 
   const syncCalendar = async () => {
     if (!event) return
@@ -142,6 +157,19 @@ export default function OpsEventDetailPage() {
             <span className="badge badge-outline">
               {categoryLabel(event.event_category)}
             </span>
+            {invoice ? (
+              <Link
+                to={`${ROUTES.opsEvents}/${event.id}/invoice`}
+                className="badge badge-primary gap-1"
+              >
+                <Icon name="clipboard-list" size="sm" className="size-3.5" />
+                {invoice.invoice_number}
+                {' · '}
+                {invoice.last_sent ? CHANNEL_LABEL[invoice.last_sent.channel] : 'Not sent'}
+              </Link>
+            ) : invoice === null && event.event_status !== 'cancelled' ? (
+              <span className="badge badge-ghost">No invoice yet</span>
+            ) : null}
             {event.on_google_calendar ? (
               <span className="badge badge-outline gap-1">
                 <Icon name="calendar-check" size="sm" className="size-3.5" />

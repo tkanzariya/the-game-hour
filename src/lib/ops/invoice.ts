@@ -7,8 +7,11 @@
 export const GST_PERCENT = 18
 export const GST_HALF_PERCENT = GST_PERCENT / 2
 
-/** inclusive: the event price already contains GST. exclusive: GST is added on top of the price. */
-export type GstMode = 'inclusive' | 'exclusive'
+/**
+ * inclusive: the event price already contains GST. exclusive: GST is added on top of the price.
+ * none: GST is switched off for this invoice, so the price is simply the total.
+ */
+export type GstMode = 'inclusive' | 'exclusive' | 'none'
 
 export type PaymentState = 'unpaid' | 'advance' | 'paid'
 
@@ -34,6 +37,15 @@ export type InvoiceTotals = {
  */
 export function computeTotals(mode: GstMode, amount: number): InvoiceTotals {
   const paise = Math.max(0, toPaise(amount))
+  if (mode === 'none') {
+    return {
+      taxable: toRupees(paise),
+      cgst: 0,
+      sgst: 0,
+      totalTax: 0,
+      total: toRupees(paise),
+    }
+  }
   if (mode === 'inclusive') {
     const half = halfUp(paise * GST_HALF_PERCENT, 100 + GST_PERCENT)
     return {
@@ -204,7 +216,12 @@ export type EmailDraftInput = {
   companyName: string
   signatory: string
   phone: string
+  /** False when GST is switched off, so the message does not mention it. Defaults to true. */
+  gst?: boolean
 }
+
+const gstNote = (input: EmailDraftInput): string =>
+  input.gst === false ? '' : ` (including ${GST_PERCENT}% GST)`
 
 /** The prefilled subject and message. The sender can edit both before sending. */
 export function emailDraft(input: EmailDraftInput): { subject: string; body: string } {
@@ -235,7 +252,7 @@ export function emailDraft(input: EmailDraftInput): { subject: string; body: str
     lines.push(
       `Thank you for booking ${input.companyName} for your ${item}${when ? ` on ${when}` : ''}.`,
       '',
-      `Please find invoice ${input.invoiceNumber} attached. The total is ${inr(input.total)} (including 18% GST).`,
+      `Please find invoice ${input.invoiceNumber} attached. The total is ${inr(input.total)}${gstNote(input)}.`,
       'A 50% advance confirms your booking, and the balance is due on completion of the event.',
     )
   }
@@ -263,3 +280,65 @@ export function emailDraft(input: EmailDraftInput): { subject: string; body: str
     body: lines.join('\n'),
   }
 }
+
+/** Digits for a wa.me link: a 10-digit Indian number gets 91 in front. Empty when it cannot be a phone number. */
+export function whatsappNumber(phone: string): string {
+  let digits = phone.replace(/\D+/g, '')
+  if (digits.length === 10) digits = `91${digits}`
+  return digits.length >= 11 && digits.length <= 15 ? digits : ''
+}
+
+/** wa.me opens WhatsApp with the message ready. Without a valid number it opens the chat picker. */
+export function whatsappLink(phone: string, text: string): string {
+  const number = whatsappNumber(phone)
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+}
+
+export function mailtoLink(to: string, subject: string, body: string): string {
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
+/** Gmail in the browser, with the message ready. Works without a mail app being set up. */
+export function gmailLink(to: string, subject: string, body: string): string {
+  const query = new URLSearchParams({ view: 'cm', fs: '1', to, su: subject, body })
+  return `https://mail.google.com/mail/?${query.toString().replace(/\+/g, '%20')}`
+}
+
+/** A short message for WhatsApp. The PDF goes with it as a file, so the text stays brief. */
+export function whatsappDraft(input: EmailDraftInput): string {
+  const first = input.customerName.trim().split(/\s+/)[0] || 'there'
+  const item = input.itemName.trim() || 'event'
+  const when = [longDate(input.eventDate), clockTime(input.eventTime)]
+    .filter(Boolean)
+    .join(' at ')
+  const { payments } = input
+  const lines: string[] = [`Hi ${first},`, '']
+  if (payments.state === 'paid') {
+    lines.push(
+      `Thank you! We have received your full payment of ${inr(input.total)} for your ${item}${when ? ` on ${when}` : ''}.`,
+      `Your paid invoice ${input.invoiceNumber} is attached.`,
+    )
+  } else if (payments.state === 'advance') {
+    lines.push(
+      `Thank you for your advance of ${inr(payments.advance)}.`,
+      `Invoice ${input.invoiceNumber} for your ${item}${when ? ` on ${when}` : ''} is attached.`,
+      `Balance due on completion: ${inr(payments.due)}.`,
+    )
+  } else {
+    lines.push(
+      `Invoice ${input.invoiceNumber} for your ${item}${when ? ` on ${when}` : ''} is attached.`,
+      `Total: ${inr(input.total)}${gstNote(input)}.`,
+      'A 50% advance confirms your booking.',
+    )
+  }
+  lines.push('', `${input.companyName}${input.phone ? `, ${input.phone}` : ''}`)
+  return lines.join('\n')
+}
+
+export const CHANNEL_LABEL: Record<'email' | 'whatsapp' | 'mailto' | 'gmail', string> =
+  {
+    email: 'Emailed',
+    whatsapp: 'Opened in WhatsApp',
+    mailto: 'Opened in email app',
+    gmail: 'Opened in Gmail',
+  }

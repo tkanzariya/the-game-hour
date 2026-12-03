@@ -8,9 +8,35 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/settings-store.php';
 
+/** Where the Resend key comes from: the server config file wins, then the key saved in Settings. */
+function cms_mail_key_source(): ?string
+{
+    if (trim((string) (cms_config()['mail']['resend_api_key'] ?? '')) !== '') {
+        return 'config';
+    }
+    if (cms_settings_get('resend_api_key', '') !== '') {
+        return 'settings';
+    }
+    return null;
+}
+
 function cms_mail_resend_api_key(): string
 {
-    return trim((string) (cms_config()['mail']['resend_api_key'] ?? ''));
+    $fromConfig = trim((string) (cms_config()['mail']['resend_api_key'] ?? ''));
+    return $fromConfig !== '' ? $fromConfig : cms_settings_get('resend_api_key', '');
+}
+
+/** The address invoices are sent from. It must be on a domain verified in Resend. */
+function cms_mail_sender_email(): string
+{
+    return cms_settings_get('mail_from_email', 'info@thegamehour.com');
+}
+
+/** "Name <address>" for the From header. */
+function cms_mail_sender_header(string $name): string
+{
+    $clean = trim(preg_replace('/[<>"\r\n]+/', '', $name) ?? '');
+    return ($clean !== '' ? $clean : 'The Game Hour') . ' <' . cms_mail_sender_email() . '>';
 }
 
 function cms_mail_template_id(): string
@@ -220,7 +246,8 @@ function cms_mail_send(
     $replyTo = null,
     $html = null,
     array $attachments = [],
-    array $templateVariables = []
+    array $templateVariables = [],
+    $from = null
 ): array {
     $to = trim($to);
     if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -228,14 +255,14 @@ function cms_mail_send(
     }
     $apiKey = cms_mail_resend_api_key();
     if ($apiKey === '') {
-        return ['ok' => false, 'error' => 'Add mail.resend_api_key in cms/config.php (Resend free API key).'];
+        return ['ok' => false, 'error' => 'Email is not set up yet. Add the Resend API key in Settings (Email sending), or mail.resend_api_key in cms/config.php.'];
     }
     if (!function_exists('curl_init')) {
         return ['ok' => false, 'error' => 'PHP curl is required to send email.'];
     }
 
     $payload = [
-        'from' => cms_mail_from_address(),
+        'from' => is_string($from) && trim($from) !== '' ? trim($from) : cms_mail_from_address(),
         'to' => [$to],
         'subject' => $subject,
     ];

@@ -392,8 +392,11 @@ export type InvoiceInput = {
 
 export type InvoiceFieldErrors = Partial<Record<keyof InvoiceInput, string>>
 
+export type InvoiceChannel = 'email' | 'whatsapp' | 'mailto' | 'gmail'
+
 export type InvoiceSend = {
   sent_at: string | null
+  channel: InvoiceChannel
   sent_to: string
   subject: string
   payment_state: import('./invoice').PaymentState
@@ -406,6 +409,25 @@ export type InvoiceData = {
   suggested_number: string
   sends: InvoiceSend[]
   mail_ready: boolean
+  /** The address invoices are emailed from. */
+  mail_from: string
   profile: InvoiceProfile
   has_signature: boolean
+}
+
+export type InvoiceMailSettings = {
+  from_email: string
+  /** Where the Resend key is kept: the server config file, the key saved in Settings, or nowhere yet. */
+  key_source: 'config' | 'settings' | null
+  /** Last four characters of the key, so it can be recognised without being shown. */
+  key_hint: string | null
+  ready: boolean
+}
+
+export type InvoiceMailErrors = Partial<Record<'from_email' | 'resend_api_key' | 'to', string>>
+
+export type InvoiceBrief = {
+  invoice_number: string
+  total: number
+  last_sent: InvoiceSend | null
 }

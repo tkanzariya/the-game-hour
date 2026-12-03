@@ -1,38 +1,42 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DatePickerField, TextAreaField, TextField } from '@/components/booking'
 import Icon from '@/components/Icon/Icon'
-import {
-  EmailSheet,
-  type InvoiceEmailValues,
-} from '@/components/ops/invoices/EmailSheet'
+import type { InvoicePdfModel } from '@/components/ops/invoices/InvoicePdf'
+import { InvoicePreview } from '@/components/ops/invoices/InvoicePreview'
 import {
   amountOf,
   buildInvoiceModel,
   defaultItemName,
   invoiceFigures,
 } from '@/components/ops/invoices/invoiceModel'
+import { saveBlob } from '@/components/ops/invoices/saveBlob'
+import { SendSheet, type SendValues } from '@/components/ops/invoices/SendSheet'
 import { ROUTES } from '@/constants/routes'
 import {
   fetchEvent,
   fetchInvoiceSignature,
   loadInvoiceData,
+  logInvoiceSend,
   saveInvoice,
   sendInvoiceEmail,
 } from '@/lib/ops/api'
 import { useOpsAuth } from '@/lib/ops/auth'
 import {
+  CHANNEL_LABEL,
   clockTime,
   emailDraft,
   inr,
   isValidInvoiceNumber,
   longDate,
+  whatsappDraft,
   type GstMode,
   type PaymentState,
 } from '@/lib/ops/invoice'
 import { todayYmd } from '@/lib/ops/inventory'
 import { useOpsToast } from '@/lib/ops/toast'
 import type {
+  InvoiceChannel,
   InvoiceData,
   InvoiceFieldErrors,
   InvoiceInput,
@@ -195,17 +199,6 @@ function validate(form: InvoiceInput): InvoiceFieldErrors {
   return errors
 }
 
-function saveBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
-
 function InvoiceEditor({
   event: initialEvent,
   data,
@@ -228,24 +221,27 @@ function InvoiceEditor({
   const [attempted, setAttempted] = useState(false)
   const [serverErrors, setServerErrors] = useState<InvoiceFieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
-  const [busy, setBusy] = useState<'save' | 'download' | 'email' | null>(null)
+  const [busy, setBusy] = useState<'save' | 'download' | 'send' | null>(null)
+  const [previewModel, setPreviewModel] = useState<InvoicePdfModel | null>(null)
+  // Which GST choice to return to when GST is switched back on.
+  const [gstChoice, setGstChoice] = useState<Exclude<GstMode, 'none'>>(() =>
+    data.invoice?.gst_mode === 'exclusive' ? 'exclusive' : 'inclusive',
+  )
 
-  const [previewOpen, setPreviewOpen] = useState(false)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [previewBusy, setPreviewBusy] = useState(false)
-  const [previewError, setPreviewError] = useState<string | null>(null)
-  const previewUrlRef = useRef<string | null>(null)
-
-  const [emailOpen, setEmailOpen] = useState(false)
-  const [emailKey, setEmailKey] = useState(0)
-  const [emailInitial, setEmailInitial] = useState<InvoiceEmailValues>({
+  const [sendOpen, setSendOpen] = useState(false)
+  const [sendKey, setSendKey] = useState(0)
+  const [sendInitial, setSendInitial] = useState<SendValues>({
     to: '',
     subject: '',
     message: '',
+    phone: '',
+    whatsappMessage: '',
   })
-  const [emailError, setEmailError] = useState<string | null>(null)
-  const [emailServerErrors, setEmailServerErrors] = useState<
-    Partial<Record<keyof InvoiceEmailValues, string>>
+  const [pdf, setPdf] = useState<Blob | null>(null)
+  const [pdfError, setPdfError] = useState<string | null>(null)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [sendServerErrors, setSendServerErrors] = useState<
+    Partial<Record<'to' | 'subject' | 'message' | 'pdf', string>>
   >({})
 
   const figures = useMemo(() => invoiceFigures(form, event), [form, event])
@@ -268,6 +264,7 @@ function InvoiceEditor({
   }
 
   const setMode = (mode: GstMode) => {
+    if (mode !== 'none') setGstChoice(mode)
     setForm((current) => ({
       ...current,
       gst_mode: mode,
@@ -275,6 +272,7 @@ function InvoiceEditor({
       sync_event_price: mode === 'exclusive',
     }))
   }
+  const gstOn = form.gst_mode !== 'none'
 
   /** The PDF for what is on screen right now, saved or not. */
   const renderBlob = useCallback(async (): Promise<Blob> => {
@@ -285,43 +283,21 @@ function InvoiceEditor({
     return renderInvoicePdf(model)
   }, [data.profile, event, form, signature])
 
-  // Keep the preview in step with the form while it is open.
+  // Redraw the on-screen preview shortly after anything changes.
   useEffect(() => {
-    if (!previewOpen) return
     let cancelled = false
     const timer = window.setTimeout(() => {
-      void (async () => {
-        setPreviewBusy(true)
-        try {
-          const blob = await renderBlob()
-          if (cancelled) return
-          const url = URL.createObjectURL(blob)
-          if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
-          previewUrlRef.current = url
-          setPreviewUrl(url)
-          setPreviewError(null)
-        } catch {
-          if (!cancelled)
-            setPreviewError(
-              'The preview could not be made. Check the details and try again.',
-            )
-        } finally {
-          if (!cancelled) setPreviewBusy(false)
-        }
-      })()
-    }, 600)
+      void buildInvoiceModel({ profile: data.profile, event, form, signature }).then(
+        (model) => {
+          if (!cancelled) setPreviewModel(model)
+        },
+      )
+    }, 150)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [previewOpen, renderBlob])
-
-  useEffect(
-    () => () => {
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
-    },
-    [],
-  )
+  }, [data.profile, event, form, signature])
 
   /** Save the invoice. Everything that makes a PDF saves first, so the number is never used twice. */
   const persist = async (): Promise<boolean> => {
@@ -378,12 +354,12 @@ function InvoiceEditor({
     }
   }
 
-  const openEmail = async () => {
-    setBusy('email')
+  const openSend = async () => {
+    setBusy('send')
     const ok = await persist()
     setBusy(null)
     if (!ok) return
-    const draft = emailDraft({
+    const details = {
       customerName: form.bill_name,
       invoiceNumber: form.invoice_number,
       itemName: form.item_name,
@@ -394,69 +370,73 @@ function InvoiceEditor({
       companyName: data.profile.company_name,
       signatory: data.profile.signatory,
       phone: data.profile.phone,
-    })
-    setEmailInitial({
+      gst: gstOn,
+    }
+    const email = emailDraft(details)
+    setSendInitial({
       to: form.bill_email.trim(),
-      subject: draft.subject,
-      message: draft.body,
+      subject: email.subject,
+      message: email.body,
+      phone: form.bill_phone.trim(),
+      whatsappMessage: whatsappDraft(details),
     })
-    setEmailError(null)
-    setEmailServerErrors({})
-    setEmailKey((key) => key + 1)
-    setEmailOpen(true)
+    setSendError(null)
+    setSendServerErrors({})
+    setPdf(null)
+    setPdfError(null)
+    setSendKey((key) => key + 1)
+    setSendOpen(true)
+    // Make the file now: apps may only be opened straight from a click, not after a wait.
+    renderBlob()
+      .then(setPdf)
+      .catch(() => setPdfError('The PDF could not be made. Close this and try again.'))
   }
 
-  const sendEmail = async (values: InvoiceEmailValues) => {
-    setBusy('email')
-    setEmailError(null)
-    setEmailServerErrors({})
-    try {
-      const blob = await renderBlob()
-      const result = await sendInvoiceEmail(
-        event.id,
-        {
-          to: values.to,
-          subject: values.subject,
-          message: values.message,
-          paymentState: payments.state,
-          due: payments.due,
-        },
-        blob,
-        `${form.invoice_number}.pdf`,
-        csrf,
-      )
-      if (!result.ok) {
-        setEmailError(result.error)
-        setEmailServerErrors(result.fieldErrors ?? {})
-        return
-      }
-      setSends(result.sends)
-      setEmailOpen(false)
-      notify(`Invoice emailed to ${values.to}`)
-    } catch {
-      setEmailError('The PDF could not be made. Please try again.')
-    } finally {
-      setBusy(null)
+  const sendEmail = async (values: SendValues) => {
+    if (!pdf) return
+    setBusy('send')
+    setSendError(null)
+    setSendServerErrors({})
+    const result = await sendInvoiceEmail(
+      event.id,
+      {
+        to: values.to,
+        subject: values.subject,
+        message: values.message,
+        paymentState: payments.state,
+        due: payments.due,
+      },
+      pdf,
+      `${form.invoice_number}.pdf`,
+      csrf,
+    )
+    setBusy(null)
+    if (!result.ok) {
+      setSendError(result.error)
+      setSendServerErrors(result.fieldErrors ?? {})
+      return
     }
+    setSends(result.sends)
+    setSendOpen(false)
+    notify(`Invoice emailed to ${values.to}`)
   }
 
-  const openMailApp = async (values: InvoiceEmailValues) => {
-    setBusy('email')
-    try {
-      saveBlob(await renderBlob(), fileName)
-      const query = `subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(values.message)}`
-      window.location.href = `mailto:${encodeURIComponent(values.to)}?${query}`
-      setEmailOpen(false)
-      notify('PDF downloaded. Attach it to the email that opened.')
-    } catch {
-      setEmailError('The PDF could not be made. Please try again.')
-    } finally {
-      setBusy(null)
-    }
+  const recordOpened = (
+    channel: Exclude<InvoiceChannel, 'email'>,
+    to: string,
+    subject: string,
+  ) => {
+    void logInvoiceSend(
+      event.id,
+      { channel, to, subject, paymentState: payments.state, due: payments.due },
+      csrf,
+    ).then((result) => {
+      if (result.ok) setSends(result.sends)
+    })
   }
 
   const eventPath = `${ROUTES.opsEvents}/${event.id}`
-  const profileIncomplete = !data.profile.gstin || !data.profile.upi_id
+  const profileIncomplete = (gstOn && !data.profile.gstin) || !data.profile.upi_id
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -586,7 +566,7 @@ function InvoiceEditor({
           <section className="card card-border bg-base-100">
             <div className="card-body gap-5 p-4 sm:p-6">
               <h2 className="font-heading text-lg font-semibold">Item and Price</h2>
-              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_160px]">
+              <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_160px]">
                 <TextField
                   id="item-name"
                   label="Item"
@@ -614,39 +594,55 @@ function InvoiceEditor({
               </div>
 
               <div className="flex flex-col gap-3">
-                <div
-                  role="group"
-                  aria-label="How GST is charged"
-                  className="join w-full"
-                >
-                  {(
-                    [
-                      ['inclusive', 'GST included in event price'],
-                      ['exclusive', 'Add GST on top'],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={form.gst_mode === value}
-                      className={cn(
-                        'btn join-item h-11 flex-1 px-2',
-                        form.gst_mode === value
-                          ? 'btn-primary'
-                          : 'btn-outline border-base-300',
-                      )}
-                      onClick={() => setMode(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                <label className="flex cursor-pointer items-center justify-between gap-3">
+                  <span className="font-medium">Charge GST (18%)</span>
+                  <input
+                    id="gst-enabled"
+                    type="checkbox"
+                    className="toggle toggle-primary"
+                    checked={gstOn}
+                    onChange={(e) => setMode(e.target.checked ? gstChoice : 'none')}
+                  />
+                </label>
+                {gstOn ? (
+                  <div
+                    role="group"
+                    aria-label="How GST is charged"
+                    className="join w-full"
+                  >
+                    {(
+                      [
+                        ['inclusive', 'GST included'],
+                        ['exclusive', 'Add GST on top'],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={form.gst_mode === value}
+                        className={cn(
+                          'btn join-item h-11 flex-1 px-2',
+                          form.gst_mode === value
+                            ? 'btn-primary'
+                            : 'btn-outline border-base-300',
+                        )}
+                        onClick={() => setMode(value)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-base-content/70 text-sm">
+                    No GST on this invoice: no tax lines and no GSTIN.
+                  </p>
+                )}
                 <TextField
                   id="invoice-amount"
                   label={
-                    form.gst_mode === 'inclusive'
-                      ? 'Event Price (total the customer pays)'
-                      : 'Price Before GST'
+                    form.gst_mode === 'exclusive'
+                      ? 'Price Before GST'
+                      : 'Event Price (total the customer pays)'
                   }
                   required
                   type="number"
@@ -657,7 +653,9 @@ function InvoiceEditor({
                   hint={
                     form.gst_mode === 'inclusive'
                       ? `The price on the invoice is worked out so that price plus 18% GST is exactly ${inr(totals.total)}.`
-                      : `18% GST is added to this price. The customer pays ${inr(totals.total)}.`
+                      : form.gst_mode === 'exclusive'
+                        ? `18% GST is added to this price. The customer pays ${inr(totals.total)}.`
+                        : `The customer pays ${inr(totals.total)}.`
                   }
                   value={form.amount}
                   error={errors.amount}
@@ -673,7 +671,8 @@ function InvoiceEditor({
                     />
                     <span>
                       Update the event price from {inr(event.price ?? 0)} to{' '}
-                      <strong>{inr(totals.total)}</strong>, the total with GST.
+                      <strong>{inr(totals.total)}</strong>
+                      {gstOn ? ', the total with GST.' : '.'}
                     </span>
                   </label>
                 ) : null}
@@ -687,10 +686,16 @@ function InvoiceEditor({
             <div className="card-body gap-3 p-4 sm:p-5">
               <h2 className="font-heading text-lg font-semibold">Amounts</h2>
               <dl className="flex flex-col gap-2 text-sm">
-                <Row label="Taxable value" value={inr(totals.taxable)} />
-                <Row label="CGST (9%)" value={inr(totals.cgst)} />
-                <Row label="SGST (9%)" value={inr(totals.sgst)} />
-                <Row label="Total tax (18%)" value={inr(totals.totalTax)} />
+                {gstOn ? (
+                  <>
+                    <Row label="Taxable value" value={inr(totals.taxable)} />
+                    <Row label="CGST (9%)" value={inr(totals.cgst)} />
+                    <Row label="SGST (9%)" value={inr(totals.sgst)} />
+                    <Row label="Total tax (18%)" value={inr(totals.totalTax)} />
+                  </>
+                ) : (
+                  <Row label="GST" value="Not charged" />
+                )}
                 <Row label="Total" value={inr(totals.total)} strong />
               </dl>
               <div className="divider my-0" />
@@ -737,11 +742,16 @@ function InvoiceEditor({
           {sends.length > 0 ? (
             <section className="card card-border bg-base-100">
               <div className="card-body gap-3 p-4 sm:p-5">
-                <h2 className="font-heading text-lg font-semibold">Sent</h2>
+                <h2 className="font-heading text-lg font-semibold">History</h2>
                 <ul className="flex flex-col gap-3 text-sm">
                   {sends.map((send, index) => (
                     <li key={`${send.sent_at}-${index}`} className="flex flex-col">
-                      <span className="font-medium">{send.sent_to}</span>
+                      <span className="font-medium">
+                        {CHANNEL_LABEL[send.channel]}
+                        {send.sent_to
+                          ? `: ${send.channel === 'whatsapp' ? `+${send.sent_to}` : send.sent_to}`
+                          : ''}
+                      </span>
                       <span className="text-base-content/60">
                         {send.sent_at
                           ? new Date(send.sent_at).toLocaleString('en-IN', {
@@ -764,37 +774,29 @@ function InvoiceEditor({
         </aside>
       </div>
 
-      {previewOpen ? (
-        <section className="card card-border bg-base-100">
-          <div className="card-body gap-3 p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-heading text-lg font-semibold">Preview</h2>
-              {previewBusy ? (
-                <span className="loading loading-spinner loading-sm" />
-              ) : null}
-            </div>
-            {previewError ? (
-              <div role="alert" className="alert alert-error text-sm">
-                <span>{previewError}</span>
-              </div>
-            ) : null}
-            {previewUrl ? (
-              <iframe
-                src={previewUrl}
-                title="Invoice preview"
-                className="border-base-300 h-[80vh] min-h-[560px] w-full rounded-box border"
-              />
-            ) : (
-              <div className="flex h-64 items-center justify-center" role="status">
-                <span
-                  className="loading loading-spinner loading-lg"
-                  aria-label="Making the preview"
-                />
-              </div>
-            )}
+      <section
+        id="invoice-preview"
+        className="card card-border bg-base-100 scroll-mt-4"
+      >
+        <div className="card-body gap-3 p-3 sm:p-6">
+          <div>
+            <h2 className="font-heading text-lg font-semibold">Invoice Preview</h2>
+            <p className="text-base-content/70 text-sm">
+              What the customer receives. It changes as you type.
+            </p>
           </div>
-        </section>
-      ) : null}
+          {previewModel ? (
+            <InvoicePreview model={previewModel} />
+          ) : (
+            <div className="flex h-64 items-center justify-center" role="status">
+              <span
+                className="loading loading-spinner loading-lg"
+                aria-label="Drawing the preview"
+              />
+            </div>
+          )}
+        </div>
+      </section>
 
       <div className="bg-base-200/90 border-base-300 sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-box sm:border">
         {dirty && saved ? (
@@ -803,9 +805,13 @@ function InvoiceEditor({
         <button
           type="button"
           className="btn h-11"
-          onClick={() => setPreviewOpen((open) => !open)}
+          onClick={() =>
+            document
+              .getElementById('invoice-preview')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
         >
-          {previewOpen ? 'Hide Preview' : 'Preview'}
+          Preview
         </button>
         <button
           type="button"
@@ -835,26 +841,30 @@ function InvoiceEditor({
           type="button"
           className="btn btn-primary h-11 min-w-36"
           disabled={busy !== null}
-          onClick={() => void openEmail()}
+          onClick={() => void openSend()}
         >
-          {busy === 'email' && !emailOpen ? (
+          {busy === 'send' && !sendOpen ? (
             <span className="loading loading-spinner loading-sm" />
           ) : null}
-          Email Invoice
+          Send Invoice
         </button>
       </div>
 
-      <EmailSheet
-        key={emailKey}
-        open={emailOpen}
-        initial={emailInitial}
+      <SendSheet
+        key={sendKey}
+        open={sendOpen}
+        initial={sendInitial}
+        pdf={pdf}
+        pdfError={pdfError}
+        fileName={fileName}
         mailReady={data.mail_ready}
-        sending={busy === 'email'}
-        error={emailError}
-        serverErrors={emailServerErrors}
-        onClose={() => setEmailOpen(false)}
-        onSend={sendEmail}
-        onMailApp={openMailApp}
+        mailFrom={data.mail_from}
+        sending={busy === 'send'}
+        error={sendError}
+        serverErrors={sendServerErrors}
+        onClose={() => setSendOpen(false)}
+        onSendEmail={sendEmail}
+        onOpened={recordOpened}
       />
     </div>
   )

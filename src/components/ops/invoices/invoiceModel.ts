@@ -83,6 +83,7 @@ export async function buildInvoiceModel(args: {
       hours:
         form.hours.trim() !== '' && Number.isFinite(hours) && hours > 0 ? hours : null,
     },
+    gst: form.gst_mode !== 'none',
     totals,
     payments,
     logo,

@@ -14,8 +14,12 @@ import type {
   InventoryPurchaseInput,
   InventoryTotals,
   OpsGameInput,
+  InvoiceBrief,
+  InvoiceChannel,
   InvoiceData,
   InvoiceFieldErrors,
+  InvoiceMailErrors,
+  InvoiceMailSettings,
   InvoiceInput,
   InvoiceProfile,
   InvoiceProfileErrors,
@@ -827,5 +831,123 @@ export async function fetchInvoiceSignature(): Promise<string | null> {
     })
   } catch {
     return null
+  }
+}
+
+/** The invoice number and last send of an event, for the badge on the event page. */
+export async function loadInvoiceBrief(
+  eventId: number | string,
+): Promise<{ ok: true; brief: InvoiceBrief | null } | { ok: false; error: string }> {
+  try {
+    const res = await opsFetch(
+      `${INVOICES_URL}?event_id=${encodeURIComponent(String(eventId))}&brief=1`,
+    )
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'Could not load the invoice.') }
+    }
+    return { ok: true, brief: (data.invoice as InvoiceBrief | null) ?? null }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+/** Record an invoice that was opened in WhatsApp or an email app, so the invoice shows how it went out. */
+export async function logInvoiceSend(
+  eventId: number | string,
+  entry: {
+    channel: Exclude<InvoiceChannel, 'email'>
+    to: string
+    subject: string
+    paymentState: import('./invoice').PaymentState
+    due: number
+  },
+  csrf: string,
+): Promise<{ ok: true; sends: InvoiceSend[] } | { ok: false; error: string }> {
+  try {
+    const res = await opsFetch(
+      `${INVOICES_URL}?event_id=${encodeURIComponent(String(eventId))}&action=log`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({
+          channel: entry.channel,
+          to: entry.to,
+          subject: entry.subject,
+          payment_state: entry.paymentState,
+          due: entry.due,
+        }),
+      },
+    )
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'Could not record that.') }
+    }
+    return { ok: true, sends: (data.sends as InvoiceSend[]) ?? [] }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function loadMailSettings(): Promise<
+  { ok: true; mail: InvoiceMailSettings } | { ok: false; error: string }
+> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=mail`)
+    const data = await readJson(res)
+    if (!res.ok || !data.ok || !data.mail) {
+      return { ok: false, error: String(data.error ?? 'Could not load the email settings.') }
+    }
+    return { ok: true, mail: data.mail as InvoiceMailSettings }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function saveMailSettings(
+  input: { from_email: string; resend_api_key?: string; remove_key?: boolean },
+  csrf: string,
+): Promise<
+  | { ok: true; mail: InvoiceMailSettings }
+  | { ok: false; error: string; fieldErrors?: InvoiceMailErrors }
+> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=mail`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify(input),
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok || !data.mail) {
+      return {
+        ok: false,
+        error: String(data.error ?? 'Could not save the email settings.'),
+        fieldErrors: (data.errors as InvoiceMailErrors | undefined) ?? undefined,
+      }
+    }
+    return { ok: true, mail: data.mail as InvoiceMailSettings }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+/** Sends a short test message and returns exactly what the mail service answered. */
+export async function sendTestEmail(
+  to: string,
+  csrf: string,
+): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
+  try {
+    const res = await opsFetch(`${INVOICES_URL}?resource=mail&action=test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify({ to }),
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'The test email could not be sent.') }
+    }
+    return { ok: true, message: String(data.message ?? 'Test email sent.') }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
   }
 }

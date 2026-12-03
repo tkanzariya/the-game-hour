@@ -28,13 +28,18 @@ const CMS_INVOICE_MAX_SIGNATURE_BYTES = 1024 * 1024;
  * (scripts/test-invoice-math.mjs and scripts/test-invoice-math.php check they agree).
  *
  * inclusive: $amount is the event price and stays the total. exclusive: $amount is the taxable value.
+ * none: GST is switched off, so $amount is the total and there is no tax.
  *
  * @return array{taxable: float, cgst: float, sgst: float, total_tax: float, total: float}
  */
 function cms_invoice_totals(string $mode, float $amount): array
 {
     $paise = max(0, (int) round($amount * 100));
-    if ($mode === 'inclusive') {
+    if ($mode === 'none') {
+        $half = 0;
+        $taxable = $paise;
+        $total = $paise;
+    } elseif ($mode === 'inclusive') {
         $half = intdiv(2 * $paise * 9 + 118, 236);
         $taxable = $paise - 2 * $half;
         $total = $paise;
@@ -255,6 +260,16 @@ function cms_invoice_migrate_if_needed(): void
     foreach (cms_events_split_sql_statements((string) file_get_contents($path)) as $statement) {
         $pdo->exec($statement);
     }
+    // GST can be switched off since the first release: allow 'none' in older tables.
+    $mode = $pdo->query("SHOW COLUMNS FROM invoices LIKE 'gst_mode'")->fetch();
+    if ($mode && strpos((string) $mode['Type'], "'none'") === false) {
+        $pdo->exec("ALTER TABLE invoices MODIFY gst_mode ENUM('inclusive','exclusive','none') NOT NULL");
+    }
+    // The send log gained a channel column after the first release.
+    $column = $pdo->query("SHOW COLUMNS FROM invoice_sends LIKE 'channel'")->fetch();
+    if (!$column) {
+        $pdo->exec("ALTER TABLE invoice_sends ADD COLUMN channel VARCHAR(12) NOT NULL DEFAULT 'email' AFTER sent_at");
+    }
 }
 
 /**
@@ -271,7 +286,7 @@ function cms_invoice_normalize(array $row): array
         'invoice_date' => substr((string) $row['invoice_date'], 0, 10),
         'item_name' => (string) $row['item_name'],
         'hours' => $hours !== null && $hours !== '' ? (float) $hours : null,
-        'gst_mode' => ($row['gst_mode'] ?? '') === 'exclusive' ? 'exclusive' : 'inclusive',
+        'gst_mode' => in_array($row['gst_mode'] ?? '', ['exclusive', 'none'], true) ? (string) $row['gst_mode'] : 'inclusive',
         'amount' => (float) $row['amount'],
         'bill_name' => (string) $row['bill_name'],
         'bill_address' => (string) ($row['bill_address'] ?? ''),
@@ -466,6 +481,7 @@ function cms_invoice_sends_for(int $invoiceId): array
         $ts = strtotime((string) $row['sent_at'] . ' UTC');
         $view[] = [
             'sent_at' => $ts === false ? null : gmdate('c', $ts),
+            'channel' => (string) ($row['channel'] ?? 'email'),
             'sent_to' => (string) $row['sent_to'],
             'subject' => (string) $row['subject'],
             'payment_state' => (string) $row['payment_state'],
@@ -476,11 +492,12 @@ function cms_invoice_sends_for(int $invoiceId): array
     return $view;
 }
 
-function cms_invoice_record_send(int $invoiceId, string $to, string $subject, string $state, float $total, float $due): void
+function cms_invoice_record_send(int $invoiceId, string $channel, string $to, string $subject, string $state, float $total, float $due): void
 {
     $row = [
         'invoice_id' => $invoiceId,
         'sent_at' => gmdate('Y-m-d H:i:s'),
+        'channel' => $channel,
         'sent_to' => $to,
         'subject' => $subject,
         'payment_state' => $state,
@@ -495,8 +512,8 @@ function cms_invoice_record_send(int $invoiceId, string $to, string $subject, st
     }
     cms_invoice_migrate_if_needed();
     cms_db()->prepare(
-        'INSERT INTO invoice_sends (invoice_id, sent_at, sent_to, subject, payment_state, total, due)
-         VALUES (:invoice_id, :sent_at, :sent_to, :subject, :payment_state, :total, :due)',
+        'INSERT INTO invoice_sends (invoice_id, sent_at, channel, sent_to, subject, payment_state, total, due)
+         VALUES (:invoice_id, :sent_at, :channel, :sent_to, :subject, :payment_state, :total, :due)',
     )->execute($row);
 }
 
@@ -592,7 +609,7 @@ function cms_invoice_validate(array $body, int $eventId): array
     }
 
     $mode = (string) ($body['gst_mode'] ?? '');
-    if ($mode !== 'inclusive' && $mode !== 'exclusive') {
+    if (!in_array($mode, ['inclusive', 'exclusive', 'none'], true)) {
         $errors['gst_mode'] = 'Choose whether GST is included or added.';
     }
 
@@ -694,7 +711,8 @@ function cms_invoice_send_email(array $profile, string $number, string $to, stri
     }
     $html = '<div style="font-family:Arial,sans-serif;color:#1f2a44;font-size:15px;line-height:1.55;max-width:560px">'
         . $paragraphs . '</div>';
-    $replyTo = filter_var($profile['email'] ?? '', FILTER_VALIDATE_EMAIL) ? $profile['email'] : null;
+    // Replies go to the sender address, so a customer's answer reaches the same inbox.
+    $replyTo = cms_mail_sender_email();
 
     return cms_mail_send(
         $to,
@@ -703,5 +721,65 @@ function cms_invoice_send_email(array $profile, string $number, string $to, stri
         $replyTo,
         $html,
         [['filename' => $number . '.pdf', 'content' => base64_encode($pdfBytes)]],
+        [],
+        cms_mail_sender_header((string) ($profile['company_name'] ?? '')),
+    );
+}
+
+/* ------------------------------------------------------------ mail settings */
+
+/** @return array{from_email: string, key_source: ?string, key_hint: ?string, ready: bool} */
+function cms_invoice_mail_settings(): array
+{
+    $key = cms_mail_resend_api_key();
+    return [
+        'from_email' => cms_mail_sender_email(),
+        'key_source' => cms_mail_key_source(),
+        'key_hint' => $key !== '' ? substr($key, -4) : null,
+        'ready' => cms_mail_configured(),
+    ];
+}
+
+/**
+ * Save the sender address and, when one is given, the Resend key.
+ *
+ * @param array<string, mixed> $body
+ * @return array{ok: true}|array{ok: false, errors: array<string, string>}
+ */
+function cms_invoice_mail_settings_save(array $body): array
+{
+    $errors = [];
+    $from = trim((string) ($body['from_email'] ?? ''));
+    if ($from === '' || !filter_var($from, FILTER_VALIDATE_EMAIL) || cms_ops_text_len($from) > 190) {
+        $errors['from_email'] = 'Enter an email address, like info@thegamehour.com.';
+    }
+    $key = trim((string) ($body['resend_api_key'] ?? ''));
+    if ($key !== '' && preg_match('/^re_[A-Za-z0-9_\-]{10,200}$/', $key) !== 1) {
+        $errors['resend_api_key'] = 'A Resend key starts with re_ and has no spaces. Copy it again from Resend.';
+    }
+    if ($errors !== []) {
+        return ['ok' => false, 'errors' => $errors];
+    }
+    cms_settings_set('mail_from_email', $from);
+    if ($key !== '') {
+        cms_settings_set('resend_api_key', $key);
+    } elseif (!empty($body['remove_key'])) {
+        cms_settings_set('resend_api_key', '');
+    }
+    return ['ok' => true];
+}
+
+/** Send a short test message from the invoice sender address, to show exactly what Resend says. */
+function cms_invoice_mail_test(string $to, string $companyName): array
+{
+    return cms_mail_send(
+        $to,
+        'Test email from ' . ($companyName !== '' ? $companyName : 'The Game Hour'),
+        "This is a test.\n\nIf you can read this, invoices can be emailed from " . cms_mail_sender_email() . '.',
+        cms_mail_sender_email(),
+        null,
+        [],
+        [],
+        cms_mail_sender_header($companyName),
     );
 }

@@ -6,6 +6,11 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
   clockTime,
+  gmailLink,
+  mailtoLink,
+  whatsappDraft,
+  whatsappLink,
+  whatsappNumber,
   computePayments,
   computeTotals,
   emailDraft,
@@ -68,6 +73,17 @@ ok('GST added always splits the tax equally', () => {
     assert.equal(t.cgst, t.sgst)
     assert.equal(Math.round((t.taxable + t.totalTax) * 100), Math.round(t.total * 100))
   }
+})
+
+ok('GST switched off: the price is the total and there is no tax', () => {
+  assert.deepEqual(computeTotals('none', 8000), {
+    taxable: 8000,
+    cgst: 0,
+    sgst: 0,
+    totalTax: 0,
+    total: 8000,
+  })
+  assert.equal(computeTotals('none', 999.99).total, 999.99)
 })
 
 const event = (over = {}) => ({
@@ -221,6 +237,69 @@ ok('email drafts for each payment state', () => {
   })
   assert.match(paid.body, /full payment/)
   assert.match(paid.subject, /^Paid invoice/)
+})
+
+ok('WhatsApp, Gmail and mail app links', () => {
+  assert.equal(whatsappNumber('99240 07700'), '919924007700')
+  assert.equal(whatsappNumber('+91 99240 07700'), '919924007700')
+  assert.equal(whatsappNumber('12345'), '')
+  assert.equal(whatsappNumber(''), '')
+  assert.equal(
+    whatsappLink('9924007700', 'Hi there'),
+    'https://wa.me/919924007700?text=Hi%20there',
+  )
+  assert.equal(whatsappLink('', 'Hi'), 'https://wa.me/?text=Hi')
+  assert.equal(
+    mailtoLink('a@b.co', 'Invoice 1', 'Line one\nLine two'),
+    'mailto:a@b.co?subject=Invoice%201&body=Line%20one%0ALine%20two',
+  )
+  const gmail = gmailLink('a@b.co', 'Invoice 1', 'Hello there')
+  assert.match(
+    gmail,
+    /^https:\/\/mail\.google\.com\/mail\/\?view=cm&fs=1&to=a%40b\.co&su=Invoice%201&body=Hello%20there$/,
+  )
+})
+
+ok('WhatsApp messages for each payment state', () => {
+  const base = {
+    customerName: 'Asha Patel',
+    invoiceNumber: 'INV_20260904',
+    itemName: 'Birthday Game',
+    eventDate: '2026-09-23',
+    eventTime: '17:30:00',
+    total: 9440,
+    companyName: 'The Game Hour',
+    signatory: 'Test Signatory',
+    phone: '+91 9924007700',
+  }
+  const unpaid = whatsappDraft({ ...base, payments: computePayments(9440, event()) })
+  assert.match(unpaid, /^Hi Asha,/)
+  assert.match(unpaid, /Total: ₹9,440 \(including 18% GST\)/)
+  const noGst = whatsappDraft({
+    ...base,
+    gst: false,
+    payments: computePayments(9440, event()),
+  })
+  assert.match(noGst, /Total: ₹9,440\./)
+  assert.doesNotMatch(noGst, /GST/)
+  assert.doesNotMatch(
+    emailDraft({ ...base, gst: false, payments: computePayments(9440, event()) }).body,
+    /GST/,
+  )
+  const advance = whatsappDraft({
+    ...base,
+    payments: computePayments(
+      9440,
+      event({ advance_amount: 2740, advance_payment_completed: true }),
+    ),
+  })
+  assert.match(advance, /advance of ₹2,740/)
+  assert.match(advance, /Balance due on completion: ₹6,700/)
+  const paid = whatsappDraft({
+    ...base,
+    payments: computePayments(9440, event({ full_payment_completed: true })),
+  })
+  assert.match(paid, /full payment of ₹9,440/)
 })
 
 ok('browser and server split GST identically', () => {

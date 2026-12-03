@@ -10,7 +10,7 @@ require_once __DIR__ . '/../cms/includes/bootstrap.php';
 require_once __DIR__ . '/../cms/includes/ops-invoices.php';
 
 $rows = [];
-foreach (['inclusive', 'exclusive'] as $mode) {
+foreach (['inclusive', 'exclusive', 'none'] as $mode) {
     for ($paise = 0; $paise <= 2500000; $paise += 733) {
         $t = cms_invoice_totals($mode, $paise / 100);
         $rows[] = [$mode, $paise, (int) round($t['taxable'] * 100), (int) round($t['cgst'] * 100), (int) round($t['sgst'] * 100), (int) round($t['total'] * 100)];

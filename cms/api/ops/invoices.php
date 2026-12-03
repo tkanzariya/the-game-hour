@@ -48,6 +48,37 @@ try {
         cms_json_response(['ok' => true] + invoice_profile_payload());
     }
 
+    /* ----------------------------------------------------- email sending */
+    if ($resource === 'mail') {
+        if ($method === 'GET') {
+            cms_json_response(['ok' => true, 'mail' => cms_invoice_mail_settings()]);
+        }
+        if ($method !== 'POST') {
+            invoice_fail('Method not allowed', 405);
+        }
+        cms_ops_verify_json_csrf();
+        $body = cms_ops_read_json_body();
+        if ($action === 'test') {
+            $to = trim((string) ($body['to'] ?? ''));
+            if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+                invoice_fail('Enter an email address to send the test to.', 422, ['to' => 'Enter a valid email address.']);
+            }
+            if (!cms_mail_configured()) {
+                invoice_fail('There is no Resend key yet. Paste it above, save, and try again.', 503);
+            }
+            $sent = cms_invoice_mail_test($to, cms_invoice_profile()['company_name']);
+            if (!$sent['ok']) {
+                invoice_fail($sent['error'] ?? 'The test email could not be sent.', 502);
+            }
+            cms_json_response(['ok' => true, 'message' => 'Test email sent to ' . $to . '. Check the inbox (and spam).']);
+        }
+        $checked = cms_invoice_mail_settings_save($body);
+        if (!$checked['ok']) {
+            invoice_fail('Check the highlighted fields.', 422, $checked['errors']);
+        }
+        cms_json_response(['ok' => true, 'mail' => cms_invoice_mail_settings()]);
+    }
+
     /* -------------------------------------------------------- signature */
     if ($resource === 'signature') {
         if ($method === 'GET') {
@@ -94,6 +125,19 @@ try {
     }
     $invoice = cms_invoice_find_by_event($eventId);
 
+    // Just enough for the badge on the event page.
+    if ($method === 'GET' && !empty($_GET['brief'])) {
+        $sends = $invoice === null ? [] : cms_invoice_sends_for((int) $invoice['id']);
+        cms_json_response([
+            'ok' => true,
+            'invoice' => $invoice === null ? null : [
+                'invoice_number' => $invoice['invoice_number'],
+                'total' => cms_invoice_view($invoice)['total'],
+                'last_sent' => $sends[0] ?? null,
+            ],
+        ]);
+    }
+
     if ($method === 'GET') {
         cms_json_response([
             'ok' => true,
@@ -101,6 +145,7 @@ try {
             'suggested_number' => $invoice === null ? cms_invoice_suggest_number($event) : $invoice['invoice_number'],
             'sends' => $invoice === null ? [] : cms_invoice_sends_for((int) $invoice['id']),
             'mail_ready' => cms_mail_configured(),
+            'mail_from' => cms_mail_sender_email(),
         ] + invoice_profile_payload());
     }
 
@@ -160,8 +205,35 @@ try {
         $totals = cms_invoice_totals((string) $invoice['gst_mode'], (float) $invoice['amount']);
         cms_invoice_record_send(
             (int) $invoice['id'],
+            'email',
             $to,
             $subject,
+            $state,
+            $totals['total'],
+            is_numeric($body['due'] ?? null) ? max(0.0, (float) $body['due']) : 0.0,
+        );
+        cms_json_response(['ok' => true, 'sends' => cms_invoice_sends_for((int) $invoice['id'])]);
+    }
+
+    /* ------------------------------------- log a send done outside the site */
+    if ($action === 'log') {
+        if ($invoice === null) {
+            invoice_fail('Save the invoice first.', 409);
+        }
+        $body = cms_ops_read_json_body();
+        $channel = (string) ($body['channel'] ?? '');
+        $state = (string) ($body['payment_state'] ?? '');
+        if (!in_array($channel, ['whatsapp', 'mailto', 'gmail'], true) || !in_array($state, ['unpaid', 'advance', 'paid'], true)) {
+            invoice_fail('Unknown channel or payment state.', 422);
+        }
+        $to = trim((string) ($body['to'] ?? ''));
+        $subject = trim(preg_replace('/[\r\n]+/', ' ', (string) ($body['subject'] ?? '')) ?? '');
+        $totals = cms_invoice_totals((string) $invoice['gst_mode'], (float) $invoice['amount']);
+        cms_invoice_record_send(
+            (int) $invoice['id'],
+            $channel,
+            cms_ops_text_len($to) > 255 ? '' : $to,
+            cms_ops_text_len($subject) > 255 ? '' : $subject,
             $state,
             $totals['total'],
             is_numeric($body['due'] ?? null) ? max(0.0, (float) $body['due']) : 0.0,

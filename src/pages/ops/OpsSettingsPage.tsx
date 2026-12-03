@@ -1,4 +1,5 @@
 import { AdminBookingAlerts } from './AdminWebsitePages'
+import { EmailSendingSettings } from '@/components/ops/invoices/EmailSendingSettings'
 import { InvoiceSettings } from '@/components/ops/invoices/InvoiceSettings'
 import { useOpsAuth } from '@/lib/ops/auth'
 import { getSiteInfo } from '@/lib/content/company'
@@ -21,6 +22,7 @@ export default function OpsSettingsPage() {
         </div>
       </section>
       <AdminBookingAlerts />
+      <EmailSendingSettings />
       <InvoiceSettings />
     </div>
   )

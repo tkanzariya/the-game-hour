@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS invoices (
   item_name VARCHAR(160) NOT NULL,
   hours DECIMAL(5,2) DEFAULT NULL,
   -- inclusive: amount is the event price (GST inside). exclusive: amount is the taxable value (GST added).
-  gst_mode ENUM('inclusive','exclusive') NOT NULL,
+  -- none: GST switched off, amount is the total.
+  gst_mode ENUM('inclusive','exclusive','none') NOT NULL,
   amount DECIMAL(12,2) NOT NULL,
   bill_name VARCHAR(160) NOT NULL,
   bill_address TEXT DEFAULT NULL,
@@ -25,6 +26,8 @@ CREATE TABLE IF NOT EXISTS invoice_sends (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   invoice_id INT UNSIGNED NOT NULL,
   sent_at DATETIME NOT NULL,
+  -- email: sent from the site. whatsapp, mailto, gmail: opened for the person to send themselves.
+  channel VARCHAR(12) NOT NULL DEFAULT 'email',
   sent_to VARCHAR(255) NOT NULL,
   subject VARCHAR(255) NOT NULL,
   payment_state ENUM('unpaid','advance','paid') NOT NULL,

@@ -8,10 +8,11 @@ import {
   View,
 } from '@react-pdf/renderer'
 import type { ReactNode } from 'react'
-import bold from '@expo-google-fonts/poppins/700Bold/Poppins_700Bold.ttf?url'
-import medium from '@expo-google-fonts/poppins/500Medium/Poppins_500Medium.ttf?url'
-import regular from '@expo-google-fonts/poppins/400Regular/Poppins_400Regular.ttf?url'
-import semiBold from '@expo-google-fonts/poppins/600SemiBold/Poppins_600SemiBold.ttf?url'
+import montserratMedium from '@expo-google-fonts/montserrat/500Medium/Montserrat_500Medium.ttf?url'
+import montserratRegular from '@expo-google-fonts/montserrat/400Regular/Montserrat_400Regular.ttf?url'
+import montserratSemiBold from '@expo-google-fonts/montserrat/600SemiBold/Montserrat_600SemiBold.ttf?url'
+import poppinsBold from '@expo-google-fonts/poppins/700Bold/Poppins_700Bold.ttf?url'
+import poppinsSemiBold from '@expo-google-fonts/poppins/600SemiBold/Poppins_600SemiBold.ttf?url'
 import {
   GST_HALF_PERCENT,
   GST_PERCENT,
@@ -24,14 +25,21 @@ import {
   type InvoiceTotals,
 } from '@/lib/ops/invoice'
 import type { InvoiceProfile } from '@/lib/ops/types'
+import { BRAND, FONT } from './invoiceTheme'
 
 Font.register({
-  family: 'Poppins',
+  family: FONT.heading,
   fonts: [
-    { src: regular, fontWeight: 400 },
-    { src: medium, fontWeight: 500 },
-    { src: semiBold, fontWeight: 600 },
-    { src: bold, fontWeight: 700 },
+    { src: poppinsSemiBold, fontWeight: 600 },
+    { src: poppinsBold, fontWeight: 700 },
+  ],
+})
+Font.register({
+  family: FONT.body,
+  fonts: [
+    { src: montserratRegular, fontWeight: 400 },
+    { src: montserratMedium, fontWeight: 500 },
+    { src: montserratSemiBold, fontWeight: 600 },
   ],
 })
 // Keep words whole (names, amounts), except very long ones such as an email address,
@@ -43,7 +51,7 @@ Font.registerHyphenationCallback((word) => {
     .flatMap((part) => (part.length > 20 ? (part.match(/.{1,20}/g) ?? [part]) : [part]))
 })
 
-/** Everything the PDF shows. Built by buildInvoiceModel(), so the page and the PDF cannot disagree. */
+/** Everything the invoice shows. Built by buildInvoiceModel(), so the PDF and the preview cannot disagree. */
 export type InvoicePdfModel = {
   profile: InvoiceProfile
   number: string
@@ -52,6 +60,8 @@ export type InvoicePdfModel = {
   bill: { name: string; address: string; phone: string; email: string }
   event: { date: string; time: string }
   item: { name: string; hours: number | null }
+  /** False when GST is switched off: no tax table, no GSTIN. */
+  gst: boolean
   totals: InvoiceTotals
   payments: InvoicePayments
   logo: string
@@ -60,47 +70,66 @@ export type InvoicePdfModel = {
   qr: string | null
 }
 
-const NAVY = '#1b2d5b'
-const PURPLE = '#7c4dff'
-const INK = '#1f2a44'
-const MUTED = '#64708a'
-const LINE = '#d9deea'
-const SOFT = '#f4f6fb'
-const GOLD = '#ffd45e'
-const RED = '#d92d3a'
-
 const s = StyleSheet.create({
   page: {
-    fontFamily: 'Poppins',
-    fontSize: 9,
-    color: INK,
-    paddingTop: 34,
+    fontFamily: FONT.body,
+    fontSize: 8.6,
+    color: BRAND.text,
+    paddingTop: 40,
     paddingBottom: 30,
-    paddingHorizontal: 34,
-    lineHeight: 1.4,
+    paddingHorizontal: 36,
+    lineHeight: 1.45,
+  },
+  topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 9,
+    backgroundColor: BRAND.navy,
+  },
+  topAccent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 150,
+    height: 9,
+    backgroundColor: BRAND.violet,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logo: { width: 60, height: 58 },
   title: {
-    fontSize: 26,
+    fontFamily: FONT.heading,
+    fontSize: 27,
     fontWeight: 700,
-    color: NAVY,
+    color: BRAND.navy,
     letterSpacing: 1.5,
     lineHeight: 1,
   },
-  company: { fontSize: 10, color: MUTED, marginTop: 4 },
+  company: { fontSize: 9.5, color: BRAND.muted, marginTop: 5 },
   meta: { alignItems: 'flex-end', gap: 6 },
   metaItem: { alignItems: 'flex-end' },
-  metaLabel: { fontSize: 7.5, fontWeight: 600, color: MUTED, letterSpacing: 1 },
-  metaValue: { fontSize: 11, fontWeight: 600, color: NAVY },
+  metaLabel: {
+    fontFamily: FONT.heading,
+    fontSize: 7,
+    fontWeight: 600,
+    color: BRAND.violetDeep,
+    letterSpacing: 1.2,
+  },
+  metaValue: {
+    fontFamily: FONT.heading,
+    fontSize: 11.5,
+    fontWeight: 600,
+    color: BRAND.navy,
+  },
   rule: {
     height: 2,
-    backgroundColor: PURPLE,
+    backgroundColor: BRAND.violet,
     marginTop: 14,
     marginBottom: 14,
     width: 44,
@@ -108,122 +137,160 @@ const s = StyleSheet.create({
   info: { flexDirection: 'row', gap: 12 },
   card: {
     flex: 1,
-    backgroundColor: SOFT,
-    borderRadius: 6,
+    backgroundColor: BRAND.light,
+    borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
   cardLabel: {
-    fontSize: 7.5,
+    fontFamily: FONT.heading,
+    fontSize: 7,
     fontWeight: 700,
-    color: PURPLE,
-    letterSpacing: 1.2,
+    color: BRAND.violetDeep,
+    letterSpacing: 1.3,
     marginBottom: 5,
   },
-  strong: { fontWeight: 600, color: INK },
-  line: { fontSize: 9, color: INK },
-  muted: { color: MUTED },
+  strong: { fontWeight: 600, color: BRAND.navy },
+  line: { fontSize: 8.6, color: BRAND.text },
   eventRow: { flexDirection: 'row', gap: 4 },
   tableHead: {
     flexDirection: 'row',
-    backgroundColor: NAVY,
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    paddingVertical: 7,
+    backgroundColor: BRAND.navy,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    paddingVertical: 8,
     paddingHorizontal: 10,
     marginTop: 16,
   },
-  th: { fontSize: 7.5, fontWeight: 600, color: '#ffffff', letterSpacing: 0.8 },
+  th: {
+    fontFamily: FONT.heading,
+    fontSize: 7,
+    fontWeight: 600,
+    color: BRAND.white,
+    letterSpacing: 0.9,
+  },
+  thMuted: {
+    fontFamily: FONT.heading,
+    fontSize: 7,
+    fontWeight: 600,
+    color: BRAND.muted,
+    letterSpacing: 0.9,
+  },
   tableRow: {
     flexDirection: 'row',
-    paddingVertical: 11,
+    paddingVertical: 12,
     paddingHorizontal: 10,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderBottomWidth: 1,
-    borderColor: LINE,
+    borderColor: BRAND.line,
     alignItems: 'center',
   },
   taxHead: {
     flexDirection: 'row',
-    backgroundColor: SOFT,
+    backgroundColor: BRAND.violetSoft,
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: LINE,
+    borderColor: BRAND.line,
   },
   taxRow: {
     flexDirection: 'row',
-    paddingVertical: 8,
+    paddingVertical: 9,
     paddingHorizontal: 10,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     borderBottomWidth: 1,
-    borderColor: LINE,
-    borderBottomLeftRadius: 6,
-    borderBottomRightRadius: 6,
+    borderColor: BRAND.line,
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
   },
+  tableEnd: { borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
   cNo: { width: '12%' },
   cDesc: { width: '40%' },
   cPrice: { width: '17%', textAlign: 'right' },
   cQty: { width: '13%', textAlign: 'right' },
   cAmount: { width: '18%', textAlign: 'right' },
   cTax: { width: '20%', textAlign: 'right' },
-  middle: { flexDirection: 'row', gap: 20, marginTop: 14 },
+  num: { fontFamily: FONT.heading, fontWeight: 600, color: BRAND.navy },
+  middle: { flexDirection: 'row', gap: 22, marginTop: 14 },
   terms: { flex: 1 },
   sectionTitle: {
-    fontSize: 7.5,
+    fontFamily: FONT.heading,
+    fontSize: 7,
     fontWeight: 700,
-    color: PURPLE,
-    letterSpacing: 1.2,
+    color: BRAND.violetDeep,
+    letterSpacing: 1.3,
     marginBottom: 5,
   },
-  termLine: { fontSize: 8, color: MUTED, marginBottom: 3 },
+  termLine: { fontSize: 7.8, color: BRAND.muted, marginBottom: 3 },
   panel: { width: 232 },
   panelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 5,
     borderBottomWidth: 1,
-    borderColor: LINE,
+    borderColor: BRAND.line,
   },
-  panelLabel: { fontSize: 9, color: INK, maxWidth: 150 },
-  panelValue: { fontSize: 9, fontWeight: 600, color: INK },
+  panelLabel: { fontSize: 8.6, color: BRAND.text, maxWidth: 150 },
+  panelValue: {
+    fontFamily: FONT.heading,
+    fontSize: 8.8,
+    fontWeight: 600,
+    color: BRAND.navy,
+  },
   due: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: GOLD,
-    borderRadius: 6,
-    paddingVertical: 9,
+    backgroundColor: BRAND.violet,
+    borderRadius: 8,
+    paddingVertical: 10,
     paddingHorizontal: 12,
     marginTop: 8,
   },
-  dueLabel: { fontSize: 9, fontWeight: 700, color: NAVY },
-  dueValue: { fontSize: 14, fontWeight: 700, color: NAVY },
+  dueLabel: {
+    fontFamily: FONT.heading,
+    fontSize: 8.6,
+    fontWeight: 600,
+    color: BRAND.white,
+  },
+  dueValue: {
+    fontFamily: FONT.heading,
+    fontSize: 15,
+    fontWeight: 700,
+    color: BRAND.white,
+  },
   bottom: { flexDirection: 'row', gap: 14, marginTop: 16, alignItems: 'stretch' },
-  payCard: { flex: 1, borderWidth: 1, borderColor: LINE, borderRadius: 6, padding: 12 },
+  payCard: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: BRAND.line,
+    borderRadius: 8,
+    padding: 12,
+  },
   payLine: { flexDirection: 'row', marginBottom: 3 },
-  payKey: { width: 92, fontSize: 8.5, color: MUTED },
-  payVal: { flex: 1, fontSize: 8.5, fontWeight: 600, color: INK },
+  payKey: { width: 92, fontSize: 8.2, color: BRAND.muted },
+  payVal: { flex: 1, fontSize: 8.2, fontWeight: 600, color: BRAND.navy },
   qrCard: {
     width: 138,
     borderWidth: 1,
-    borderColor: LINE,
-    borderRadius: 6,
+    borderColor: BRAND.line,
+    borderRadius: 8,
     padding: 10,
     alignItems: 'center',
   },
   qr: { width: 92, height: 92 },
   qrTitle: {
+    fontFamily: FONT.heading,
     fontSize: 8,
     fontWeight: 600,
-    color: NAVY,
+    color: BRAND.navy,
     marginTop: 5,
     textAlign: 'center',
   },
-  qrSub: { fontSize: 7, color: MUTED, textAlign: 'center' },
+  qrSub: { fontSize: 7, color: BRAND.muted, textAlign: 'center' },
   signCard: {
     width: 140,
     alignItems: 'center',
@@ -234,19 +301,24 @@ const s = StyleSheet.create({
   signRule: {
     width: 120,
     height: 1,
-    backgroundColor: INK,
+    backgroundColor: BRAND.navy,
     marginTop: 3,
     marginBottom: 4,
   },
-  signName: { fontSize: 9, fontWeight: 600, color: INK },
-  signRole: { fontSize: 7.5, color: MUTED },
+  signName: {
+    fontFamily: FONT.heading,
+    fontSize: 8.8,
+    fontWeight: 600,
+    color: BRAND.navy,
+  },
+  signRole: { fontSize: 7.2, color: BRAND.muted },
   footer: {
     marginTop: 'auto',
     paddingTop: 10,
     borderTopWidth: 1,
-    borderColor: LINE,
-    fontSize: 8,
-    color: MUTED,
+    borderColor: BRAND.line,
+    fontSize: 7.8,
+    color: BRAND.muted,
     textAlign: 'center',
   },
   stampWrap: {
@@ -256,23 +328,25 @@ const s = StyleSheet.create({
     transform: 'rotate(-18deg)',
     opacity: 0.2,
     borderWidth: 9,
-    borderColor: RED,
+    borderColor: BRAND.stamp,
     borderRadius: 22,
     paddingVertical: 4,
     paddingHorizontal: 34,
     alignItems: 'center',
   },
   stampText: {
+    fontFamily: FONT.heading,
     fontSize: 104,
     fontWeight: 700,
-    color: RED,
+    color: BRAND.stamp,
     letterSpacing: 6,
     lineHeight: 1.15,
   },
   stampSub: {
+    fontFamily: FONT.heading,
     fontSize: 15,
     fontWeight: 700,
-    color: RED,
+    color: BRAND.stamp,
     letterSpacing: 3,
     marginBottom: 8,
   },
@@ -325,6 +399,9 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
       subject={`${title} for ${model.bill.name}`}
     >
       <Page size="A4" style={s.page}>
+        <View style={s.topBar} fixed />
+        <View style={s.topAccent} fixed />
+
         <View style={s.header}>
           <View style={s.brand}>
             <Image src={model.logo} style={s.logo} />
@@ -346,7 +423,7 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
             <Line strong>{profile.company_name}</Line>
             {profile.email ? <Line>{profile.email}</Line> : null}
             {profile.phone ? <Line>{profile.phone}</Line> : null}
-            {profile.gstin ? <Line>GSTIN: {profile.gstin}</Line> : null}
+            {model.gst && profile.gstin ? <Line>GSTIN: {profile.gstin}</Line> : null}
           </View>
           <View style={s.card}>
             <Text style={s.cardLabel}>BILL TO</Text>
@@ -377,34 +454,32 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
           <Text style={[s.th, s.cQty]}>QTY</Text>
           <Text style={[s.th, s.cAmount]}>AMOUNT</Text>
         </View>
-        <View style={s.tableRow}>
+        <View style={model.gst ? s.tableRow : [s.tableRow, s.tableEnd]}>
           <Text style={[s.line, s.cNo]}>1</Text>
           <Text style={[s.line, s.strong, s.cDesc]}>{model.item.name}</Text>
-          <Text style={[s.line, s.cPrice]}>{inr(totals.taxable)}</Text>
+          <Text style={[s.line, s.num, s.cPrice]}>{inr(totals.taxable)}</Text>
           <Text style={[s.line, s.cQty]}>{hoursLabel(model.item.hours)}</Text>
-          <Text style={[s.line, s.strong, s.cAmount]}>{inr(totals.taxable)}</Text>
+          <Text style={[s.line, s.num, s.cAmount]}>{inr(totals.taxable)}</Text>
         </View>
 
-        <View style={s.taxHead}>
-          <Text style={[s.th, { color: MUTED }, s.cTax]}>TAXABLE VALUE</Text>
-          <Text style={[s.th, { color: MUTED }, s.cTax]}>
-            CGST ({GST_HALF_PERCENT}%)
-          </Text>
-          <Text style={[s.th, { color: MUTED }, s.cTax]}>
-            SGST ({GST_HALF_PERCENT}%)
-          </Text>
-          <Text style={[s.th, { color: MUTED }, s.cTax]}>
-            TOTAL TAX ({GST_PERCENT}%)
-          </Text>
-          <Text style={[s.th, { color: MUTED }, s.cTax]}>TOTAL</Text>
-        </View>
-        <View style={s.taxRow}>
-          <Text style={[s.line, s.cTax]}>{inr(totals.taxable)}</Text>
-          <Text style={[s.line, s.cTax]}>{inr(totals.cgst)}</Text>
-          <Text style={[s.line, s.cTax]}>{inr(totals.sgst)}</Text>
-          <Text style={[s.line, s.cTax]}>{inr(totals.totalTax)}</Text>
-          <Text style={[s.line, s.strong, s.cTax]}>{inr(totals.total)}</Text>
-        </View>
+        {model.gst ? (
+          <>
+            <View style={s.taxHead}>
+              <Text style={[s.thMuted, s.cTax]}>TAXABLE VALUE</Text>
+              <Text style={[s.thMuted, s.cTax]}>CGST ({GST_HALF_PERCENT}%)</Text>
+              <Text style={[s.thMuted, s.cTax]}>SGST ({GST_HALF_PERCENT}%)</Text>
+              <Text style={[s.thMuted, s.cTax]}>TOTAL TAX ({GST_PERCENT}%)</Text>
+              <Text style={[s.thMuted, s.cTax]}>TOTAL</Text>
+            </View>
+            <View style={s.taxRow}>
+              <Text style={[s.line, s.cTax]}>{inr(totals.taxable)}</Text>
+              <Text style={[s.line, s.cTax]}>{inr(totals.cgst)}</Text>
+              <Text style={[s.line, s.cTax]}>{inr(totals.sgst)}</Text>
+              <Text style={[s.line, s.cTax]}>{inr(totals.totalTax)}</Text>
+              <Text style={[s.line, s.num, s.cTax]}>{inr(totals.total)}</Text>
+            </View>
+          </>
+        ) : null}
 
         <View style={s.middle}>
           <View style={s.terms}>
@@ -421,7 +496,9 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
           </View>
           <View style={s.panel}>
             <View style={s.panelRow}>
-              <Text style={s.panelLabel}>Total (including GST)</Text>
+              <Text style={s.panelLabel}>
+                {model.gst ? 'Total (including GST)' : 'Total'}
+              </Text>
               <Text style={s.panelValue}>{inr(totals.total)}</Text>
             </View>
             {payments.advance > 0 ? (

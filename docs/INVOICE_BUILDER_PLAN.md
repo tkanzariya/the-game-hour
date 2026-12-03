@@ -41,7 +41,7 @@ Update the checkboxes and the Log as work lands so a fresh session can continue 
 - [x] 5 Invoice settings screen
 - [x] 6 Event page: Invoice button (an invoice badge on the event is not done)
 - [x] 7 Test locally: all three payment states, both GST modes, email checks and error messages (real delivery needs the Resend key, not testable here)
-- [ ] 8 Commit and deploy (owner approves the push), then check on live
+- [x] 8 Committed and deployed. Still to do on live (owner): fill Settings, set up the email sender, then try one real invoice
 
 ## Before it works on live (owner)
 
@@ -62,6 +62,17 @@ Update the checkboxes and the Log as work lands so a fresh session can continue 
 | Settings | `src/components/ops/invoices/InvoiceSettings.tsx`, on the Settings page |
 | Tables | `cms/sql/migrate-invoices.sql` |
 
+## Second round (owner feedback)
+
+- [x] Brand look: site colours (navy, violet), Poppins headings and numbers, Montserrat text
+- [x] Charge GST switch, on by default. Off means no tax lines, no GSTIN and no GST wording in messages
+- [x] On-screen invoice preview (`InvoicePreview.tsx`) instead of the PDF viewer. Change it together with `InvoicePdf.tsx`
+- [x] Send box with three ways: email from the site (Resend), email app or Gmail, WhatsApp. The PDF is made when the box opens, so apps open straight from the click. On a computer, apps cannot receive the file from a website: it downloads and is attached by hand. Phones can share the PDF
+- [x] Send history records how each one went out
+- [x] Invoice badge on the event page
+- [x] Settings, Email sending: sender address (default info@thegamehour.com), Resend key (or `cms/config.php`, which wins), test email
+- [ ] Deploy, then send a test email on live
+
 ## Later, not in the first version
 
 - Invoice list page (all invoices, status, filter by month)
@@ -72,4 +83,5 @@ Update the checkboxes and the Log as work lands so a fresh session can continue 
 ## Log
 
 - 2026-12-03: Plan written from the two sample invoices.
-- 2026-12-03: Built and tested locally: server (tables, settings, signature, numbering, email checks), invoice page, PDF in three states (not paid, advance, paid with stamp), both GST modes, long text, phone width. Email delivery itself not tested (no Resend key here). Not committed yet.
+- 2026-12-03: Built and tested locally: server (tables, settings, signature, numbering, email checks), invoice page, PDF in three states (not paid, advance, paid with stamp), both GST modes, long text, phone width. Email delivery itself not tested (no Resend key here). Pushed as 8dadac2 and deployed; signed-out checks on live pass (invoice API answers 401, site pages 200), signed-in flows not yet checked on live.
+- 2026-12-03: Second round built and tested locally (GST off, brand restyle, preview, send box, badge, email settings). Real email delivery still untested: it needs the live Resend key.
