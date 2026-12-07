@@ -37,6 +37,28 @@ export const EMPTY_COACH: CoachRegistration = {
 
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024
 
+/** Education choices. Anything else is typed under "Other". */
+export const QUALIFICATIONS: string[] = [
+  '10th Pass',
+  '12th Pass',
+  'Diploma',
+  'B.A',
+  'B.Com',
+  'B.Sc',
+  'BBA',
+  'BCA',
+  'B.E / B.Tech',
+  'B.Voc',
+  'B.P.Ed',
+  'M.A',
+  'M.Com',
+  'M.Sc',
+  'MBA',
+  'MCA',
+  'M.P.Ed',
+  'Graduate',
+]
+
 function ageOn(dob: string, today: Date): number {
   const [year, month, day] = dob.split('-').map(Number)
   const age = today.getFullYear() - year

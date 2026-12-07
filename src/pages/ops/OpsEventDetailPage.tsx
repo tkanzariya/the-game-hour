@@ -246,10 +246,11 @@ export default function OpsEventDetailPage() {
         <EventEditForm
           event={event}
           games={games}
-          // People who only just registered are not trained yet, so they are not offered.
+          // Inactive people are not offered, unless they are already on this event.
           team={team.filter(
             (member) =>
-              member.status !== 'new' || event.team.some((assigned) => assigned.id === member.id),
+              member.status !== 'inactive' ||
+              event.team.some((assigned) => assigned.id === member.id),
           )}
           csrf={csrf}
           onSaved={(next) => {

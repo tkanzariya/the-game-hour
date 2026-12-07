@@ -33,6 +33,8 @@ import type {
   OpsSummaryPeriod,
   OpsTeamMember,
   OpsUser,
+  TeamMemberErrors,
+  TeamMemberInput,
 } from './types'
 
 const AUTH_ME = '/cms/api/auth/me.php'
@@ -320,12 +322,48 @@ async function teamChange(
   }
 }
 
-export function setTeamMemberStatus(id: number, status: 'new' | 'active', csrf: string) {
-  return teamChange(`${TEAM_URL}?id=${id}`, {
+export function setTeamMemberStatus(
+  id: number,
+  status: 'active' | 'inactive',
+  csrf: string,
+) {
+  return teamChange(`${TEAM_URL}?action=status&id=${id}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
     body: JSON.stringify({ status }),
   })
+}
+
+export async function saveTeamMember(
+  id: number | null,
+  input: TeamMemberInput,
+  resume: File | null,
+  csrf: string,
+): Promise<
+  | { ok: true; id: number; team: OpsTeamMember[] }
+  | { ok: false; error: string; fieldErrors?: TeamMemberErrors }
+> {
+  try {
+    const form = new FormData()
+    form.set('payload', JSON.stringify(input))
+    if (resume) form.set('resume', resume)
+    const res = await opsFetch(`${TEAM_URL}?action=save${id ? `&id=${id}` : ''}`, {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': csrf },
+      body: form,
+    })
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return {
+        ok: false,
+        error: String(data.error ?? 'Could not save the coach.'),
+        fieldErrors: data.errors as TeamMemberErrors | undefined,
+      }
+    }
+    return { ok: true, id: Number(data.id), team: (data.team as OpsTeamMember[]) ?? [] }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
 }
 
 export function deleteTeamMember(id: number, csrf: string) {

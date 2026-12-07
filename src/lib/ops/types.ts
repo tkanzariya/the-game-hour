@@ -255,12 +255,34 @@ export type OpsTeamMember = {
   has_resume?: boolean
   has_vehicle?: boolean
   willing_to_travel?: boolean
-  /** new: registered through the website and not yet cleared to run events. */
-  status?: 'new' | 'active'
+  /** Only active people are offered when assigning a team to an event. */
+  status?: 'active' | 'inactive'
   terms_accepted_at?: string | null
   created_at?: string | null
+  /** Every event they are assigned to. */
   event_count?: number
+  /** Events that have taken place (not cancelled). */
+  attended_count?: number
 }
+
+export type TeamMemberInput = {
+  name: string
+  phone: string
+  email: string
+  date_of_birth: string
+  address: string
+  qualification: string
+  employment_status: string
+  previous_company: string
+  previous_post: string
+  referral: string
+  has_vehicle: 'yes' | 'no'
+  willing_to_travel: 'yes' | 'no'
+  status: 'active' | 'inactive'
+  remove_resume: boolean
+}
+
+export type TeamMemberErrors = Partial<Record<keyof TeamMemberInput | 'resume', string>>
 
 export type OpsSummaryPeriod =
   | 'all'

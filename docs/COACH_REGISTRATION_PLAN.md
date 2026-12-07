@@ -9,7 +9,8 @@ Replaces the Bubble form at `the-game-hour.bubbleapps.io/version-test/coach_regi
 - [x] Admin, Team: new registrations, details, resume, mark active, delete, copy or share the link
 - [x] New registrations are not offered when assigning a team to an event until marked active
 - [x] Email to the booking alert address on each registration
-- [ ] Deploy, then submit one test registration on live and delete it
+- [x] Deployed (502f3c4); page, files, footer link and sitemap checked on live
+- [ ] Owner: submit one test registration on live, check it under Team, then delete it
 
 | What | Where |
 |------|-------|
@@ -19,13 +20,17 @@ Replaces the Bubble form at `the-game-hour.bubbleapps.io/version-test/coach_regi
 | Form | `src/pages/CoachRegistrationPage.tsx`, text in `src/data/content/coach-registration.json` |
 | Resumes | `uploads/coach-resumes/` on the server, private, served only to a signed-in admin |
 
-## Next: migrate existing coaches
+## Second round (2026-12-08, owner feedback)
 
-There is already a Bubble importer (`cms/includes/bubble-import.php`, `cms/api/ops/import-bubble.php`) that maps the
-coach export columns (Name, Email, Phone, Address, DOB, Position, Employment Status, company, post, Qualification,
-Referral, Resume, Vehicle Status, Willingness to Travel) into the same table. Before using it:
+- [x] Status is Active or Inactive (no separate "new registrations"). Website registrations start Inactive
+- [x] Admin can add, edit and delete coaches
+- [x] Filters: status, vehicle, search. Listing shows age, mobile, email, events attended
+- [x] Pointer cursor on clickable things; the coach popup closes on an outside click
+- [x] Registration form: Education dropdown with "Other", Yes/No as buttons, two-column layout
+- [ ] Owner: review locally, then commit and deploy
+- [x] Bubble import option removed (owner's choice)
+- [ ] Compare the live team list with the coach CSV and add anyone missing through Add Coach
 
-- [ ] Check what is already in the live `team_members` table, so nobody is added twice
-- [ ] Owner: export the coach (User/Team) data from Bubble as CSV
-- [ ] Check the importer keeps imported people `active`
-- [ ] Decide whether to copy resume files from Bubble to this server (the importer stores Bubble links, which stop working if the Bubble app is closed)
+Events attended counts events a person is assigned to that have taken place and were not cancelled. The coach
+CSV holds no event history: if old events show no team on live, export the Bubble events (with the coaches
+column) so they can be linked.

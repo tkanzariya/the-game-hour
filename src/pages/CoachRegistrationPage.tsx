@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { FileDropzone, SelectField, TextField } from '@/components/booking'
+import {
+  ChoiceField,
+  FileDropzone,
+  QualificationField,
+  TextField,
+} from '@/components/booking'
 import { Button } from '@/components/Button'
 import { PageHero } from '@/components/PageHero'
 import { Section } from '@/components/Section'
@@ -95,7 +100,7 @@ export default function CoachRegistrationPage() {
       />
 
       <Section tone="default" padding="sm" profile="marketing">
-        <div className="mx-auto w-full max-w-2xl min-w-0 pb-8">
+        <div className="mx-auto w-full max-w-3xl min-w-0 pb-8">
           {done ? (
             <div className="card card-border bg-base-100" role="status">
               <div className="card-body items-start gap-4">
@@ -119,43 +124,32 @@ export default function CoachRegistrationPage() {
             <form
               noValidate
               onSubmit={(e) => void submit(e)}
-              className="flex flex-col gap-5"
+              className="flex flex-col gap-4"
             >
-              <TextField
-                id="email"
-                label="Email ID"
-                required
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="abc@example.com"
-                value={form.email}
-                error={errors.email}
-                onChange={(e) => patch('email', e.target.value)}
-              />
-              <TextField
-                id="name"
-                label="Your Full Name"
-                required
-                autoComplete="name"
-                maxLength={120}
-                placeholder="Enter full name"
-                value={form.name}
-                error={errors.name}
-                onChange={(e) => patch('name', e.target.value)}
-              />
-              <TextField
-                id="address"
-                label="Address"
-                required
-                autoComplete="street-address"
-                maxLength={500}
-                placeholder="Gota, Ahmedabad"
-                value={form.address}
-                error={errors.address}
-                onChange={(e) => patch('address', e.target.value)}
-              />
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid items-start gap-4 sm:grid-cols-2">
+                <TextField
+                  id="name"
+                  label="Your Full Name"
+                  required
+                  autoComplete="name"
+                  maxLength={120}
+                  placeholder="Enter full name"
+                  value={form.name}
+                  error={errors.name}
+                  onChange={(e) => patch('name', e.target.value)}
+                />
+                <TextField
+                  id="email"
+                  label="Email ID"
+                  required
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="abc@example.com"
+                  value={form.email}
+                  error={errors.email}
+                  onChange={(e) => patch('email', e.target.value)}
+                />
                 <TextField
                   id="phone"
                   label="Contact No."
@@ -178,28 +172,34 @@ export default function CoachRegistrationPage() {
                   error={errors.date_of_birth}
                   onChange={(e) => patch('date_of_birth', e.target.value)}
                 />
-              </div>
-              <TextField
-                id="qualification"
-                label="Education Qualification"
-                required
-                maxLength={255}
-                placeholder="Bachelor of Arts"
-                value={form.qualification}
-                error={errors.qualification}
-                onChange={(e) => patch('qualification', e.target.value)}
-              />
-              <SelectField
-                id="employment_status"
-                label="Employment Status"
-                required
-                placeholder="Are you currently employed elsewhere?"
-                options={EMPLOYMENT}
-                value={form.employment_status}
-                error={errors.employment_status}
-                onChange={(e) => patch('employment_status', e.target.value)}
-              />
-              <div className="grid gap-5 sm:grid-cols-2">
+                <TextField
+                  id="address"
+                  label="Address"
+                  required
+                  autoComplete="street-address"
+                  maxLength={500}
+                  placeholder="Gota, Ahmedabad"
+                  className="sm:col-span-2"
+                  value={form.address}
+                  error={errors.address}
+                  onChange={(e) => patch('address', e.target.value)}
+                />
+                <QualificationField
+                  id="qualification"
+                  required
+                  value={form.qualification}
+                  error={errors.qualification}
+                  onChange={(value) => patch('qualification', value)}
+                />
+                <ChoiceField
+                  id="employment_status"
+                  label="Employment Status"
+                  required
+                  options={EMPLOYMENT}
+                  value={form.employment_status}
+                  error={errors.employment_status}
+                  onChange={(value) => patch('employment_status', value)}
+                />
                 <TextField
                   id="previous_company"
                   label="Previous Company (optional)"
@@ -218,27 +218,25 @@ export default function CoachRegistrationPage() {
                   error={errors.previous_post}
                   onChange={(e) => patch('previous_post', e.target.value)}
                 />
+                <ChoiceField
+                  id="has_vehicle"
+                  label="Do you have a vehicle?"
+                  required
+                  options={YES_NO}
+                  value={form.has_vehicle}
+                  error={errors.has_vehicle}
+                  onChange={(value) => patch('has_vehicle', value)}
+                />
+                <ChoiceField
+                  id="willing_to_travel"
+                  label="Can you travel to other cities?"
+                  required
+                  options={YES_NO}
+                  value={form.willing_to_travel}
+                  error={errors.willing_to_travel}
+                  onChange={(value) => patch('willing_to_travel', value)}
+                />
               </div>
-              <SelectField
-                id="has_vehicle"
-                label="Do you have a vehicle?"
-                required
-                placeholder="Choose Yes or No"
-                options={YES_NO}
-                value={form.has_vehicle}
-                error={errors.has_vehicle}
-                onChange={(e) => patch('has_vehicle', e.target.value)}
-              />
-              <SelectField
-                id="willing_to_travel"
-                label="Are you comfortable travelling to another city for an event?"
-                required
-                placeholder="Choose Yes or No"
-                options={YES_NO}
-                value={form.willing_to_travel}
-                error={errors.willing_to_travel}
-                onChange={(e) => patch('willing_to_travel', e.target.value)}
-              />
               <FileDropzone
                 id="resume"
                 label="Resume (optional)"
@@ -259,7 +257,7 @@ export default function CoachRegistrationPage() {
                 <h2 id="agreement-title" className="font-heading text-lg font-semibold">
                   {content.agreementTitle}
                 </h2>
-                <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed">
+                <ul className="mt-3 list-disc gap-x-8 pl-5 text-sm leading-relaxed md:columns-2 [&>li]:mb-2 [&>li]:break-inside-avoid">
                   {content.agreement.map((item) => (
                     <li key={item.title}>
                       <strong>{item.title}:</strong> {item.text}

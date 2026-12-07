@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@/components/Icon/Icon'
 import { ConfirmDialog } from '@/components/ops/inventory/ConfirmDialog'
+import { CoachFormSheet } from '@/components/ops/team/CoachFormSheet'
 import { ROUTES } from '@/constants/routes'
 import {
   deleteTeamMember,
@@ -14,24 +15,44 @@ import { useOpsToast } from '@/lib/ops/toast'
 import type { OpsTeamMember } from '@/lib/ops/types'
 import { cn } from '@/utils/cn'
 
-type Filter = 'all' | 'new' | 'active'
+type StatusFilter = 'all' | 'active' | 'inactive'
+type VehicleFilter = 'any' | 'yes' | 'no'
 
-const FILTERS: { value: Filter; label: string }[] = [
+const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'new', label: 'New registrations' },
   { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
 ]
 
 const registrationLink = () => `${window.location.origin}${ROUTES.coachRegistration}`
+
+/** Whole years since a yyyy-mm-dd date of birth, or null when there is none. */
+function ageFrom(dob: string | null | undefined): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dob ?? '')
+  if (!match) return null
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])]
+  const today = new Date()
+  const age = today.getFullYear() - year
+  const beforeBirthday =
+    today.getMonth() + 1 < month ||
+    (today.getMonth() + 1 === month && today.getDate() < day)
+  return beforeBirthday ? age - 1 : age
+}
+
+const eventsLabel = (count: number) => `${count} ${count === 1 ? 'event' : 'events'}`
+
+type Editing = { key: number; member: OpsTeamMember | null } | null
 
 export default function OpsTeamPage() {
   const { csrf } = useOpsAuth()
   const { notify } = useOpsToast()
   const [team, setTeam] = useState<OpsTeamMember[]>([])
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState<Filter>('all')
+  const [status, setStatus] = useState<StatusFilter>('all')
+  const [vehicle, setVehicle] = useState<VehicleFilter>('any')
   const [query, setQuery] = useState('')
   const [openId, setOpenId] = useState<number | null>(null)
+  const [editing, setEditing] = useState<Editing>(null)
 
   useEffect(() => {
     void fetchTeam().then((rows) => {
@@ -43,8 +64,8 @@ export default function OpsTeamPage() {
   const counts = useMemo(
     () => ({
       all: team.length,
-      new: team.filter((member) => member.status === 'new').length,
-      active: team.filter((member) => member.status !== 'new').length,
+      active: team.filter((member) => member.status !== 'inactive').length,
+      inactive: team.filter((member) => member.status === 'inactive').length,
     }),
     [team],
   )
@@ -52,14 +73,16 @@ export default function OpsTeamPage() {
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return team.filter((member) => {
-      if (filter === 'new' && member.status !== 'new') return false
-      if (filter === 'active' && member.status === 'new') return false
+      if (status === 'active' && member.status === 'inactive') return false
+      if (status === 'inactive' && member.status !== 'inactive') return false
+      if (vehicle === 'yes' && !member.has_vehicle) return false
+      if (vehicle === 'no' && member.has_vehicle) return false
       if (!needle) return true
       return `${member.name} ${member.phone ?? ''} ${member.email ?? ''} ${member.address ?? ''}`
         .toLowerCase()
         .includes(needle)
     })
-  }, [team, filter, query])
+  }, [team, status, vehicle, query])
 
   const selected = team.find((member) => member.id === openId) ?? null
 
@@ -72,7 +95,8 @@ export default function OpsTeamPage() {
     }
   }
 
-  const shareText = `Want to host games with The Game Hour? Register as a coach here: `
+  const edit = (member: OpsTeamMember | null) =>
+    setEditing((current) => ({ key: (current?.key ?? 0) + 1, member }))
 
   return (
     <div className="flex flex-col gap-4">
@@ -80,58 +104,76 @@ export default function OpsTeamPage() {
         <div>
           <h1 className="font-heading text-2xl font-semibold">Team</h1>
           <p className="text-sm opacity-70">
-            Coaches and facilitators. New registrations can be assigned to events once
-            you mark them active.
+            Only active people are offered when you assign a team to an event.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="btn h-11 gap-2"
-            onClick={() => void copyLink()}
-          >
-            <Icon name="clipboard-list" size="sm" />
-            Copy Registration Link
-          </button>
-          <button
-            type="button"
-            className="btn h-11 gap-2"
-            onClick={() =>
-              window.open(
-                `https://wa.me/?text=${encodeURIComponent(shareText + registrationLink())}`,
-                '_blank',
-                'noopener',
-              )
-            }
-          >
-            <Icon name="comments" size="sm" />
-            Share on WhatsApp
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn-primary h-11 gap-2"
+          onClick={() => edit(null)}
+        >
+          <Icon name="plus" size="sm" />
+          Add Coach
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn btn-sm h-10 gap-2"
+          onClick={() => void copyLink()}
+        >
+          <Icon name="clipboard-list" size="sm" />
+          Copy Registration Link
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm h-10 gap-2"
+          onClick={() =>
+            window.open(
+              `https://wa.me/?text=${encodeURIComponent(`Want to host games with The Game Hour? Register as a coach here: ${registrationLink()}`)}`,
+              '_blank',
+              'noopener',
+            )
+          }
+        >
+          <Icon name="comments" size="sm" />
+          Share on WhatsApp
+        </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Show" className="join">
-          {FILTERS.map((option) => (
+        <div role="group" aria-label="Status" className="join">
+          {STATUS_FILTERS.map((option) => (
             <button
               key={option.value}
               type="button"
-              aria-pressed={filter === option.value}
+              aria-pressed={status === option.value}
               className={cn(
                 'btn join-item h-11',
-                filter === option.value ? 'btn-primary' : 'btn-outline border-base-300',
+                status === option.value ? 'btn-primary' : 'btn-outline border-base-300',
               )}
-              onClick={() => setFilter(option.value)}
+              onClick={() => setStatus(option.value)}
             >
               {option.label} ({counts[option.value]})
             </button>
           ))}
         </div>
+        <select
+          aria-label="Vehicle"
+          className="select h-11 w-auto"
+          value={vehicle}
+          onChange={(e) => setVehicle(e.target.value as VehicleFilter)}
+        >
+          <option value="any">Vehicle: any</option>
+          <option value="yes">Has a vehicle</option>
+          <option value="no">No vehicle</option>
+        </select>
         <input
           type="search"
           aria-label="Search the team"
           placeholder="Search name, phone or area"
-          className="input h-11 w-full sm:w-72"
+          className="input h-11 w-full sm:w-64"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -144,62 +186,91 @@ export default function OpsTeamPage() {
       ) : visible.length === 0 ? (
         <div role="status" className="alert">
           <span>
-            {team.length === 0
-              ? 'No one on the team yet. Share the registration link to get started.'
-              : 'No one matches.'}
+            {team.length === 0 ? 'No coaches yet.' : 'No one matches these filters.'}
           </span>
         </div>
       ) : (
-        <ul className="card card-border bg-base-100 divide-base-200 divide-y">
-          {visible.map((member) => (
-            <li key={member.id}>
-              <button
-                type="button"
-                className="hover:bg-base-200/60 flex min-h-16 w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left"
-                onClick={() => setOpenId(member.id)}
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-primary font-semibold">{member.name}</span>
-                  <span className="text-base-content/70 text-sm">
-                    {[member.position, member.phone, member.email]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  {member.event_count ? (
-                    <span className="badge badge-ghost">
-                      {member.event_count}{' '}
-                      {member.event_count === 1 ? 'event' : 'events'}
-                    </span>
-                  ) : null}
-                  <span
-                    className={cn(
-                      'badge',
-                      member.status === 'new' ? 'badge-warning' : 'badge-success',
-                    )}
+        <>
+          <p className="text-base-content/60 text-sm" role="status">
+            Showing {visible.length} of {team.length}
+          </p>
+          <ul className="card card-border bg-base-100 divide-base-200 divide-y">
+            {visible.map((member) => {
+              const age = ageFrom(member.date_of_birth)
+              return (
+                <li key={member.id}>
+                  <button
+                    type="button"
+                    className="hover:bg-base-200/60 flex min-h-16 w-full cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-left"
+                    onClick={() => setOpenId(member.id)}
                   >
-                    {member.status === 'new' ? 'New' : 'Active'}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-primary font-semibold">{member.name}</span>
+                      <span className="text-base-content/70 text-sm break-all">
+                        {[
+                          age !== null ? `${age} yrs` : null,
+                          member.phone,
+                          member.email,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      {member.has_vehicle ? (
+                        <span className="badge badge-outline">Vehicle</span>
+                      ) : null}
+                      <span className="badge badge-ghost">
+                        {eventsLabel(member.attended_count ?? 0)}
+                      </span>
+                      <span
+                        className={cn(
+                          'badge',
+                          member.status === 'inactive'
+                            ? 'badge-warning'
+                            : 'badge-success',
+                        )}
+                      >
+                        {member.status === 'inactive' ? 'Inactive' : 'Active'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
       )}
 
-      {selected ? (
+      {selected && !editing ? (
         <MemberDialog
           key={selected.id}
           member={selected}
           csrf={csrf}
           onClose={() => setOpenId(null)}
+          onEdit={() => edit(selected)}
           onChanged={(next, message) => {
             setTeam(next)
             notify(message)
           }}
         />
       ) : null}
+
+      {editing ? (
+        <CoachFormSheet
+          key={editing.key}
+          open
+          member={editing.member}
+          csrf={csrf}
+          onClose={() => setEditing(null)}
+          onSaved={(next) => {
+            setTeam(next)
+            notify(editing.member ? 'Coach updated' : 'Coach added')
+            setEditing(null)
+          }}
+        />
+      ) : null}
+
     </div>
   )
 }
@@ -219,11 +290,13 @@ function MemberDialog({
   member,
   csrf,
   onClose,
+  onEdit,
   onChanged,
 }: {
   member: OpsTeamMember
   csrf: string
   onClose: () => void
+  onEdit: () => void
   onChanged: (team: OpsTeamMember[], message: string) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -236,25 +309,27 @@ function MemberDialog({
     if (el && !el.open) el.showModal()
   }, [])
 
-  const isNew = member.status === 'new'
+  const inactive = member.status === 'inactive'
+  const age = ageFrom(member.date_of_birth)
   const digits = (member.phone ?? '').replace(/\D+/g, '')
   const whatsapp = digits
     ? `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`
     : null
 
-  const changeStatus = async () => {
+  const toggleStatus = async () => {
     setBusy(true)
     setError(null)
-    const result = await setTeamMemberStatus(member.id, isNew ? 'active' : 'new', csrf)
+    const result = await setTeamMemberStatus(
+      member.id,
+      inactive ? 'active' : 'inactive',
+      csrf,
+    )
     setBusy(false)
     if (!result.ok) {
       setError(result.error)
       return
     }
-    onChanged(
-      result.team,
-      isNew ? `${member.name} is now active` : `${member.name} moved to new`,
-    )
+    onChanged(result.team, `${member.name} is now ${inactive ? 'active' : 'inactive'}`)
   }
 
   return (
@@ -269,10 +344,15 @@ function MemberDialog({
             <div>
               <h2 className="font-heading text-xl font-semibold">{member.name}</h2>
               <p className="text-base-content/70 text-sm">
-                {member.position}
-                {member.created_at
-                  ? ` · Added ${formatEventDate(member.created_at.slice(0, 10))}`
-                  : ''}
+                {[
+                  age !== null ? `${age} yrs` : null,
+                  `${eventsLabel(member.attended_count ?? 0)} attended`,
+                  (member.event_count ?? 0) > (member.attended_count ?? 0)
+                    ? `${(member.event_count ?? 0) - (member.attended_count ?? 0)} upcoming or cancelled`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
             <button
@@ -337,15 +417,13 @@ function MemberDialog({
               label="Can travel to other cities"
               value={member.willing_to_travel ? 'Yes' : 'No'}
             />
-            {member.referral ? (
-              <Detail label="Referral" value={member.referral} />
-            ) : null}
+            <Detail label="Referred by" value={member.referral} />
             <Detail
-              label="Agreed to terms"
+              label="Added"
               value={
-                member.terms_accepted_at
-                  ? formatEventDate(member.terms_accepted_at.slice(0, 10))
-                  : 'Not recorded'
+                member.created_at
+                  ? formatEventDate(member.created_at.slice(0, 10))
+                  : null
               }
             />
           </dl>
@@ -356,7 +434,7 @@ function MemberDialog({
             </div>
           ) : null}
 
-          <div className="flex flex-wrap justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               className="btn btn-ghost text-error h-11 gap-2"
@@ -366,17 +444,31 @@ function MemberDialog({
               <Icon name="trash" size="sm" />
               Delete
             </button>
-            <button
-              type="button"
-              className={cn('btn h-11 min-w-36', isNew && 'btn-primary')}
-              disabled={busy}
-              onClick={() => void changeStatus()}
-            >
-              {busy ? <span className="loading loading-spinner loading-sm" /> : null}
-              {isNew ? 'Mark as Active' : 'Move to New'}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn h-11"
+                disabled={busy}
+                onClick={() => void toggleStatus()}
+              >
+                {busy ? <span className="loading loading-spinner loading-sm" /> : null}
+                {inactive ? 'Mark Active' : 'Mark Inactive'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary h-11 gap-2"
+                onClick={onEdit}
+              >
+                <Icon name="pencil" size="sm" />
+                Edit
+              </button>
+            </div>
           </div>
         </div>
+        {/* A click on the dimmed area closes the popup. */}
+        <form method="dialog" className="modal-backdrop">
+          <button type="submit">close</button>
+        </form>
       </dialog>
 
       <ConfirmDialog
@@ -385,7 +477,7 @@ function MemberDialog({
         title={`Delete ${member.name}?`}
         body={
           member.event_count
-            ? `This also removes them from ${member.event_count} ${member.event_count === 1 ? 'event' : 'events'} and deletes their resume. It cannot be undone.`
+            ? `This also removes them from ${eventsLabel(member.event_count)} and deletes their resume. It cannot be undone.`
             : 'Their details and resume are removed. This cannot be undone.'
         }
         confirmLabel="Delete"
