@@ -245,6 +245,21 @@ export type OpsTeamMember = {
   email?: string | null
   phone?: string | null
   position?: string
+  address?: string | null
+  date_of_birth?: string | null
+  employment_status?: string | null
+  previous_company?: string | null
+  previous_post?: string | null
+  qualification?: string | null
+  referral?: string | null
+  has_resume?: boolean
+  has_vehicle?: boolean
+  willing_to_travel?: boolean
+  /** new: registered through the website and not yet cleared to run events. */
+  status?: 'new' | 'active'
+  terms_accepted_at?: string | null
+  created_at?: string | null
+  event_count?: number
 }
 
 export type OpsSummaryPeriod =

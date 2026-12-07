@@ -14,7 +14,8 @@
     "quickLinks": [
       { "label": "About Us", "to": "/about" },
       { "label": "Gallery", "to": "/gallery" },
-      { "label": "Contact", "to": "/contact" }
+      { "label": "Contact", "to": "/contact" },
+      { "label": "Become a Coach", "to": "/coach-registration" }
     ],
     "serviceLinks": [
       { "label": "Birthday Games", "to": "/services/birthday-games" },

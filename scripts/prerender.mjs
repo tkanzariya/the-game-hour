@@ -38,14 +38,32 @@ function splitHead(markup) {
   return { head, body: rest }
 }
 
+/**
+ * Point asset addresses in a rendered page at files that really exist.
+ * Two source images with identical bytes become one file in dist/assets, and the server render can
+ * name it differently from the browser build (logo-dark vs logo-light): match on the content hash.
+ */
+function fixAssetRefs(html, pagePath) {
+  const files = fs.readdirSync(path.join(dist, 'assets'))
+  const existing = new Set(files)
+  return html.replace(/\/assets\/([^"'\s)?#]+)/g, (ref, name) => {
+    if (existing.has(name)) return ref
+    const hashed = /-([A-Za-z0-9_-]{8}\.[A-Za-z0-9]+)$/.exec(name)
+    const twin = hashed && files.find((file) => file.endsWith(`-${hashed[1]}`))
+    if (!twin) throw new Error(`Prerender: ${pagePath} refers to a missing file: ${ref}`)
+    return `/assets/${twin}`
+  })
+}
+
 function buildPage(shell, markup, pagePath) {
   const { head, body } = splitHead(markup)
   if (!/<title\b/.test(head)) {
     throw new Error(`Prerender: ${pagePath} rendered without a <title>`)
   }
-  return shell
+  const html = shell
     .replace(/[ \t]*<title>[\s\S]*?<\/title>\r?\n?/, head)
     .replace(ROOT_MARKER, `<div id="root">${body}</div>`)
+  return fixAssetRefs(html, pagePath)
 }
 
 function buildSitemap(siteUrl, pages) {

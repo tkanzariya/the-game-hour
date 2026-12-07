@@ -246,7 +246,11 @@ export default function OpsEventDetailPage() {
         <EventEditForm
           event={event}
           games={games}
-          team={team}
+          // People who only just registered are not trained yet, so they are not offered.
+          team={team.filter(
+            (member) =>
+              member.status !== 'new' || event.team.some((assigned) => assigned.id === member.id),
+          )}
           csrf={csrf}
           onSaved={(next) => {
             setEvent(next)

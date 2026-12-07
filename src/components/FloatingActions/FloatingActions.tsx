@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { cn } from '@/utils/cn'
 import { getBookingLabel, getDefaultBookingUrl, isExternalBookingUrl } from '@/lib/content/booking'
 import { getContactInfo } from '@/lib/content/company'
-import { isBookingPath } from '@/constants/routes'
+import { ROUTES, isBookingPath } from '@/constants/routes'
 import { FEATURE_FLAGS } from '@/utils/constants'
 
 type FloatingActionsProps = {
@@ -17,7 +17,8 @@ export default function FloatingActions({ preview = false }: FloatingActionsProp
   const location = useLocation()
   const onBookingPage = isBookingPath(location.pathname)
 
-  if (!preview && onBookingPage) return null
+  // The floating buttons would sit on top of the form on the booking and coach registration pages.
+  if (!preview && (onBookingPage || location.pathname === ROUTES.coachRegistration)) return null
 
   if (!preview && !FEATURE_FLAGS.floatingCta) return null
 

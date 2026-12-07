@@ -9,6 +9,7 @@ export const ROUTES = {
   gallery: '/gallery',
   contact: '/contact',
   book: '/book',
+  coachRegistration: '/coach-registration',
   bookSocial: '/book/social',
   bookCorporate: '/book/corporate',
   ops: '/admin/dashboard',

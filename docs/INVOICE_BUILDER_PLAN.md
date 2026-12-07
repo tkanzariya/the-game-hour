@@ -71,7 +71,8 @@ Update the checkboxes and the Log as work lands so a fresh session can continue 
 - [x] Send history records how each one went out
 - [x] Invoice badge on the event page
 - [x] Settings, Email sending: sender address (default info@thegamehour.com), Resend key (or `cms/config.php`, which wins), test email
-- [ ] Deploy, then send a test email on live
+- [x] Deployed (752ecc8), signed-out checks pass
+- [ ] Owner: add the Resend key on live and send a test email
 
 ## Later, not in the first version
 

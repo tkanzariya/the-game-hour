@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "source": "the-game-hour.bubbleapps.io/coach_registration"
+  },
+  "eyebrow": "Join the team",
+  "title": "Coach Registration",
+  "intro": "Love running games and getting a crowd going? Register to host events with The Game Hour as a freelance coach.",
+  "agreementTitle": "Agreement and commitment",
+  "agreement": [
+    {
+      "title": "Willingness to Travel",
+      "text": "The coach must be willing to travel to and from event venues as required."
+    },
+    {
+      "title": "Event Duration",
+      "text": "The coach will be responsible for conducting games and activities, generally for 90 minutes, but event duration may vary."
+    },
+    {
+      "title": "Certification Requirement",
+      "text": "The coach must undergo The Game Hour training and certification program as per company rules before they are eligible to conduct any events."
+    },
+    {
+      "title": "Freelancer Status",
+      "text": "Coaches will work as independent freelancers, with no guarantee of a fixed number of events per month."
+    },
+    {
+      "title": "Punctuality",
+      "text": "Coaches are expected to arrive at event locations on time and prepared to begin activities promptly."
+    },
+    {
+      "title": "Event Conduct",
+      "text": "Coaches are required to maintain a high level of professionalism and ensure the safety and enjoyment of all participants."
+    },
+    {
+      "title": "Non-Compete Clause",
+      "text": "The coach may be prohibited from engaging in similar event services for competitors during and after their time with The Game Hour."
+    },
+    {
+      "title": "Event Equipment",
+      "text": "Coaches are responsible for handling The Game Hour equipment and returning it in good condition after each event."
+    },
+    {
+      "title": "Weekend Availability",
+      "text": "Freelancers must be available for events that may occur on weekends, as many activities are scheduled during these times."
+    }
+  ],
+  "agreeLabel": "I agree to all the terms and conditions mentioned above",
+  "success": {
+    "title": "Thank you for registering",
+    "text": "We have received your details. We will contact you about training and certification, which every coach completes before running events."
+  }
+}

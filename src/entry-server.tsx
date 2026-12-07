@@ -27,6 +27,7 @@ export const prerenderPages: { path: string; changefreq: string; priority: strin
     { path: ROUTES.about, changefreq: 'monthly', priority: '0.8' },
     { path: ROUTES.gallery, changefreq: 'weekly', priority: '0.8' },
     { path: ROUTES.contact, changefreq: 'monthly', priority: '0.7' },
+    { path: ROUTES.coachRegistration, changefreq: 'monthly', priority: '0.5' },
     ...getServiceSlugs().map((slug) => ({
       path: servicePath(slug),
       changefreq: 'monthly',

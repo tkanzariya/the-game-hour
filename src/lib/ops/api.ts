@@ -304,6 +304,42 @@ export async function fetchTeam(): Promise<OpsTeamMember[]> {
   return (data.team as OpsTeamMember[]) ?? []
 }
 
+async function teamChange(
+  url: string,
+  init: RequestInit,
+): Promise<{ ok: true; team: OpsTeamMember[] } | { ok: false; error: string }> {
+  try {
+    const res = await opsFetch(url, init)
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'Could not save that.') }
+    }
+    return { ok: true, team: (data.team as OpsTeamMember[]) ?? [] }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export function setTeamMemberStatus(id: number, status: 'new' | 'active', csrf: string) {
+  return teamChange(`${TEAM_URL}?id=${id}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+    body: JSON.stringify({ status }),
+  })
+}
+
+export function deleteTeamMember(id: number, csrf: string) {
+  return teamChange(`${TEAM_URL}?id=${id}`, {
+    method: 'DELETE',
+    headers: { 'X-CSRF-Token': csrf },
+  })
+}
+
+/** Resumes are private: this address only works while signed in. */
+export function teamResumeUrl(id: number): string {
+  return `${TEAM_URL}?id=${id}&resume=1`
+}
+
 export async function fetchSummary(
   period: OpsSummaryPeriod,
 ): Promise<{ ok: true; summary: OpsSummary } | { ok: false; error: string }> {
