@@ -27,9 +27,11 @@ Replaces the Bubble form at `the-game-hour.bubbleapps.io/version-test/coach_regi
 - [x] Filters: status, vehicle, search. Listing shows age, mobile, email, events attended
 - [x] Pointer cursor on clickable things; the coach popup closes on an outside click
 - [x] Registration form: Education dropdown with "Other", Yes/No as buttons, two-column layout
-- [ ] Owner: review locally, then commit and deploy
+- [x] Reviewed, committed and deployed (c8b146c)
 - [x] Bubble import option removed (owner's choice)
-- [ ] Compare the live team list with the coach CSV and add anyone missing through Add Coach
+- [x] Live team list compared with the coach CSV (2026-12-08); 4 missing coaches added through Add Coach, 25 on live
+- [x] Team list sorting: newest first by default, also oldest, name and most events (2026-12-08)
+- [ ] Later (owner): copy the 10 resumes still stored on Bubble to the server, before the Bubble app is closed
 
 Events attended counts events a person is assigned to that have taken place and were not cancelled. The coach
 CSV holds no event history: if old events show no team on live, export the Bubble events (with the coaches

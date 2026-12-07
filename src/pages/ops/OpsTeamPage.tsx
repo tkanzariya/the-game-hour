@@ -17,12 +17,25 @@ import { cn } from '@/utils/cn'
 
 type StatusFilter = 'all' | 'active' | 'inactive'
 type VehicleFilter = 'any' | 'yes' | 'no'
+type SortOrder = 'newest' | 'oldest' | 'name' | 'events'
 
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
 ]
+
+/** Date added, newest first. The id settles equal or missing dates. */
+const byNewest = (a: OpsTeamMember, b: OpsTeamMember) =>
+  (b.created_at ?? '').localeCompare(a.created_at ?? '') || b.id - a.id
+
+const SORTERS: Record<SortOrder, (a: OpsTeamMember, b: OpsTeamMember) => number> = {
+  newest: byNewest,
+  oldest: (a, b) => byNewest(b, a),
+  name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+  events: (a, b) =>
+    (b.attended_count ?? 0) - (a.attended_count ?? 0) || SORTERS.name(a, b),
+}
 
 const registrationLink = () => `${window.location.origin}${ROUTES.coachRegistration}`
 
@@ -51,6 +64,7 @@ export default function OpsTeamPage() {
   const [status, setStatus] = useState<StatusFilter>('all')
   const [vehicle, setVehicle] = useState<VehicleFilter>('any')
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<SortOrder>('newest')
   const [openId, setOpenId] = useState<number | null>(null)
   const [editing, setEditing] = useState<Editing>(null)
 
@@ -72,7 +86,7 @@ export default function OpsTeamPage() {
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    return team.filter((member) => {
+    const matches = team.filter((member) => {
       if (status === 'active' && member.status === 'inactive') return false
       if (status === 'inactive' && member.status !== 'inactive') return false
       if (vehicle === 'yes' && !member.has_vehicle) return false
@@ -82,7 +96,8 @@ export default function OpsTeamPage() {
         .toLowerCase()
         .includes(needle)
     })
-  }, [team, status, vehicle, query])
+    return matches.sort(SORTERS[sort])
+  }, [team, status, vehicle, query, sort])
 
   const selected = team.find((member) => member.id === openId) ?? null
 
@@ -168,6 +183,17 @@ export default function OpsTeamPage() {
           <option value="any">Vehicle: any</option>
           <option value="yes">Has a vehicle</option>
           <option value="no">No vehicle</option>
+        </select>
+        <select
+          aria-label="Sort by"
+          className="select h-11 w-auto"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortOrder)}
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A to Z</option>
+          <option value="events">Most events</option>
         </select>
         <input
           type="search"
