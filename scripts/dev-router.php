@@ -139,6 +139,11 @@ if ($uri === '/' && is_file($docRoot . '/index.html')) {
     return false;
 }
 
+// /book with a category already chosen opens on a different step than the prerendered page
+if ($uri === '/book' && preg_match('#(^|&)category=#i', (string) ($_SERVER['QUERY_STRING'] ?? '')) && is_file($docRoot . '/app.html')) {
+    return $sendHtml($docRoot . '/app.html');
+}
+
 // Prerendered public pages
 $prerendered = $docRoot . '/prerender' . $uri . '.html';
 if (strpos($uri, '..') === false && is_file($prerendered)) {

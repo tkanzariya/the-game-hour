@@ -60,11 +60,14 @@ export default function BookingPage() {
   const title = getBookingTitle(category)
   const seoPath = category ? `${ROUTES.book}?category=${category}` : ROUTES.book
   const seo = buildSeo({
-    title: category === 'corporate' ? 'Corporate Booking' : 'Book your Event',
+    title:
+      category === 'corporate'
+        ? 'Book Corporate Team Games in Ahmedabad'
+        : 'Book Event Games in Ahmedabad',
     description:
       category === 'corporate'
-        ? 'Book facilitator-led corporate games with The Game Hour. Complete event details and advance payment online.'
-        : 'Book your Game Hour event — social or corporate. Choose your event type, then complete details and advance payment online.',
+        ? 'Book facilitator-led corporate team games with The Game Hour in Ahmedabad. Share your event details and pay the advance online.'
+        : 'Book facilitator-led games for a birthday, wedding, corporate or social event in Ahmedabad. Choose your event type, share the details and pay the advance online.',
     canonical: `${SITE.url}${seoPath}`,
   })
 

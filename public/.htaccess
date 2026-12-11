@@ -1,7 +1,7 @@
 # Apache/cPanel routing for The Game Hour.
-# Public pages are prerendered at build time (scripts/prerender.mjs); /ops, /book and
-# /choose-games are rendered in the browser from app.html. scripts/dev-router.php mirrors
-# these rules for local testing, so change both together.
+# Public pages are prerendered at build time (scripts/prerender.mjs); /admin, /choose-games
+# and /book with a chosen category (?category=...) are rendered in the browser from app.html.
+# scripts/dev-router.php mirrors these rules for local testing, so change both together.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -56,6 +56,10 @@
   # Real files (assets, images, prerendered pages) are served as they are
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+
+  # /book with a category already chosen opens on a different step than the prerendered page
+  RewriteCond %{QUERY_STRING} (^|&)category= [NC]
+  RewriteRule ^book$ /app.html [L]
 
   # Prerendered public pages (the list is filled in at build time)
   # @prerender-routes
