@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { initClarity, trackClarityPageView } from '@/lib/analytics/clarity'
+import { initGoogleAnalytics } from '@/lib/analytics/google'
 
-/** Production-only analytics: Microsoft Clarity + SPA route tracking. */
+/** Production-only analytics on the public site: Microsoft Clarity and Google Analytics. */
 export default function Analytics() {
   const { pathname, search } = useLocation()
   const didInit = useRef(false)
@@ -11,6 +12,7 @@ export default function Analytics() {
     if (didInit.current) return
     didInit.current = true
     initClarity()
+    initGoogleAnalytics()
   }, [])
 
   useEffect(() => {
