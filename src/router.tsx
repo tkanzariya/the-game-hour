@@ -10,6 +10,7 @@ import OpsCalendarPage from '@/pages/ops/OpsCalendarPage'
 import OpsPaymentsPage from '@/pages/ops/OpsPaymentsPage'
 import OpsFinancePage from '@/pages/ops/OpsFinancePage'
 import OpsTeamPage from '@/pages/ops/OpsTeamPage'
+import OpsProblemsPage from '@/pages/ops/OpsProblemsPage'
 import OpsGamesPage from '@/pages/ops/OpsGamesPage'
 import OpsInquiriesPage from '@/pages/ops/OpsInquiriesPage'
 import OpsInventoryPage from '@/pages/ops/OpsInventoryPage'
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
           { path: 'inquiries/new', element: <OpsInquiryFormPage /> },
           { path: 'inquiries/:id', element: <OpsInquiryDetailPage /> },
           { path: 'inquiries/:id/edit', element: <OpsInquiryFormPage /> },
+          { path: 'problems', element: <OpsProblemsPage /> },
           { path: 'settings', element: <OpsSettingsPage /> },
         ],
       },

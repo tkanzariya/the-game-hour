@@ -3,14 +3,16 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Seo } from '@/components/Seo'
 import { PageHero } from '@/components/PageHero'
 import { Section } from '@/components/Section'
-import { StepIndicator } from '@/components/booking'
+import { StepIndicator, ToastNotice } from '@/components/booking'
 import {
   BookingCategoryStep,
   BookingDetailsForm,
   BookingPaymentStep,
   BookingSuccess,
+  type BookingProblemInfo,
 } from '@/sections/booking'
 import { getBookingTitle, submitBooking } from '@/lib/booking/api'
+import { supportWhatsAppUrl } from '@/lib/booking/support'
 import {
   emptyBookingDetails,
   parseEventCategory,
@@ -40,7 +42,8 @@ export default function BookingPage() {
   const [screenshot, setScreenshot] = useState<File | null>(null)
   const [screenshotError, setScreenshotError] = useState<string | undefined>()
   const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState<string | undefined>()
+  const [problem, setProblem] = useState<BookingProblemInfo | null>(null)
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const [bookingId, setBookingId] = useState<string | number | null>(null)
 
   useEffect(() => {
@@ -90,7 +93,8 @@ export default function BookingPage() {
     setErrors({})
     setScreenshot(null)
     setScreenshotError(undefined)
-    setSubmitError(undefined)
+    setProblem(null)
+    setToast(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -107,44 +111,86 @@ export default function BookingPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  /** The full message goes on the page; on a phone it also pops up at the top right. */
+  const showProblem = (next: Omit<BookingProblemInfo, 'id'>, toastText?: string) => {
+    const id = Date.now()
+    setProblem({ ...next, id })
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      setToast({ id, message: toastText ?? next.message })
+    }
+  }
+
   const handleSubmit = async () => {
     if (!category) return
+    setProblem(null)
+    setToast(null)
     if (!screenshot) {
-      setScreenshotError(
-        'Attach a payment screenshot to submit. Your booking is not saved yet.',
-      )
-      setSubmitError(
-        'Attach a payment screenshot to submit. Your booking is not saved yet.',
-      )
+      const message =
+        'Attach a payment screenshot to submit. Your booking is not saved yet.'
+      setScreenshotError(message)
+      showProblem({ message, support: false })
       return
     }
     setScreenshotError(undefined)
-    setSubmitError(undefined)
     setSubmitting(true)
+    const submitted = { ...details, event_category: category }
     try {
-      const result = await submitBooking(
-        { ...details, event_category: category },
-        screenshot,
-      )
+      const result = await submitBooking(submitted, screenshot)
       if (!result.ok) {
-        const fieldHint =
-          result.fields && Object.keys(result.fields).length > 0
-            ? ` (${Object.keys(result.fields).join(', ')})`
-            : ''
-        setSubmitError(`${result.error}${fieldHint}`)
-        if (result.fields?.payment_screenshot) {
-          setScreenshotError(result.fields.payment_screenshot)
+        const fields = result.fields ?? {}
+        const detailFields = Object.keys(fields).filter(
+          (key) => key !== 'payment_screenshot',
+        )
+        if (detailFields.length > 0) {
+          // The server did not accept something from the first step: take them back to it.
+          const shown: BookingFieldErrors = {}
+          detailFields.forEach((key) => {
+            shown[key as keyof BookingFieldErrors] = fields[key]
+          })
+          setErrors(shown)
+          setStep(1)
+          if (window.matchMedia('(max-width: 767px)').matches) {
+            setToast({
+              id: Date.now(),
+              message: 'Please check the highlighted details and submit again.',
+            })
+          }
+          window.setTimeout(() => {
+            const field = document.getElementById(detailFields[0])
+            field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            field?.focus({ preventScroll: true })
+          }, 60)
+          return
         }
+        if (fields.payment_screenshot) setScreenshotError(fields.payment_screenshot)
+        showProblem(
+          {
+            message: result.error,
+            ref: result.ref || undefined,
+            support: result.support,
+            whatsappHref: result.support
+              ? supportWhatsAppUrl(submitted, {
+                  ref: result.ref,
+                  message: result.error,
+                })
+              : undefined,
+          },
+          result.support
+            ? `Your booking was not saved.${result.ref ? ` Reference ${result.ref}.` : ''} See below for how to reach us.`
+            : result.error,
+        )
         return
       }
       setBookingId(result.bookingId)
       window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : 'Could not submit the booking. Please try again.',
-      )
+    } catch {
+      const message =
+        'Something went wrong while sending your booking. Please try again.'
+      showProblem({
+        message,
+        support: true,
+        whatsappHref: supportWhatsAppUrl(submitted, { message }),
+      })
     } finally {
       setSubmitting(false)
     }
@@ -163,6 +209,13 @@ export default function BookingPage() {
   return (
     <>
       <Seo {...seo} />
+      {toast ? (
+        <ToastNotice
+          id={toast.id}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
       <PageHero
         title={bookingId !== null ? 'Booking submitted' : title}
         subtitle={heroSubtitle}
@@ -201,7 +254,7 @@ export default function BookingPage() {
                     screenshot={screenshot}
                     error={screenshotError}
                     submitting={submitting}
-                    submitError={submitError}
+                    problem={problem}
                     onScreenshotChange={(file) => {
                       setScreenshot(file)
                       setScreenshotError(undefined)

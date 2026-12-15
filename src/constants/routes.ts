@@ -22,6 +22,7 @@ export const ROUTES = {
   opsGames: '/admin/games',
   opsInquiries: '/admin/inquiries',
   opsInventory: '/admin/inventory',
+  opsProblems: '/admin/problems',
   opsInquiryNew: '/admin/inquiries/new',
   chooseGames: '/choose-games',
   adminPhotos: '/admin/photos',

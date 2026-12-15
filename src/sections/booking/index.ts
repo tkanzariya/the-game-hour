@@ -1,4 +1,5 @@
 export { BookingCategoryStep } from './BookingCategoryStep'
 export { BookingDetailsForm } from './BookingDetailsForm'
 export { BookingPaymentStep } from './BookingPaymentStep'
+export type { BookingProblemInfo } from './BookingProblem'
 export { BookingSuccess } from './BookingSuccess'

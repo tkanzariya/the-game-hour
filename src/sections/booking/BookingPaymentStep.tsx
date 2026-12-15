@@ -1,11 +1,12 @@
 import { FileDropzone } from '@/components/booking'
 import { getBookingFormContent } from '@/lib/booking/api'
+import { BookingProblem, type BookingProblemInfo } from './BookingProblem'
 
 type BookingPaymentStepProps = {
   screenshot: File | null
   error?: string
   submitting?: boolean
-  submitError?: string
+  problem?: BookingProblemInfo | null
   onScreenshotChange: (file: File | null) => void
   onPrevious: () => void
   onSubmit: () => void
@@ -15,7 +16,7 @@ export function BookingPaymentStep({
   screenshot,
   error,
   submitting,
-  submitError,
+  problem,
   onScreenshotChange,
   onPrevious,
   onSubmit,
@@ -36,7 +37,9 @@ export function BookingPaymentStep({
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <section className="card min-w-0 overflow-hidden bg-primary text-primary-content shadow-lg">
           <div className="card-body min-w-0 items-center gap-3 p-4 text-center sm:p-6">
-            <h2 className="card-title font-heading text-lg sm:text-xl">{payment.title}</h2>
+            <h2 className="card-title font-heading text-lg sm:text-xl">
+              {payment.title}
+            </h2>
             <p className="text-sm leading-relaxed opacity-90">{payment.intro}</p>
             <img
               src={upiQrUrl}
@@ -51,7 +54,9 @@ export function BookingPaymentStep({
                 {payment.upiId}
               </span>
             </p>
-            <div className="divider my-1 w-full text-xs uppercase">Or bank transfer</div>
+            <div className="divider my-1 w-full text-xs uppercase">
+              Or bank transfer
+            </div>
             <dl className="w-full min-w-0 space-y-3 text-left text-sm">
               <BankRow label="Bank" value={payment.bank.name} />
               <BankRow label="Name" value={payment.bank.accountName} />
@@ -104,11 +109,7 @@ export function BookingPaymentStep({
         </div>
       </div>
 
-      {submitError ? (
-        <div role="alert" className="alert alert-error">
-          <span>{submitError}</span>
-        </div>
-      ) : null}
+      {problem ? <BookingProblem problem={problem} /> : null}
 
       {!screenshot ? (
         <p className="text-error text-center text-sm font-semibold">
@@ -131,7 +132,11 @@ export function BookingPaymentStep({
         >
           Previous
         </button>
-        <button type="submit" className="btn btn-primary btn-lg sm:min-w-40" disabled={submitting}>
+        <button
+          type="submit"
+          className="btn btn-primary btn-lg sm:min-w-40"
+          disabled={submitting}
+        >
           {submitting ? 'Submitting…' : 'Submit booking'}
         </button>
       </form>
@@ -151,7 +156,9 @@ function BankRow({
   return (
     <div className="min-w-0">
       <dt className="text-xs tracking-wide uppercase opacity-80">{label}</dt>
-      <dd className={`mt-0.5 font-semibold break-words ${selectAll ? 'select-all' : ''}`}>
+      <dd
+        className={`mt-0.5 font-semibold break-words ${selectAll ? 'select-all' : ''}`}
+      >
         {value}
       </dd>
     </div>

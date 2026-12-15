@@ -176,12 +176,14 @@ function cms_booking_create(array $data, array $screenshotFile): array
 {
     $validated = cms_booking_validate($data);
     if (!$validated['ok']) {
+        $validated['kind'] = 'validation';
         return $validated;
     }
 
     if (!isset($screenshotFile['error']) || (int) $screenshotFile['error'] === UPLOAD_ERR_NO_FILE) {
         return [
             'ok' => false,
+            'kind' => 'upload',
             'error' => 'Your booking is not saved until a payment screenshot is uploaded.',
             'fields' => ['payment_screenshot' => 'Attach a payment screenshot to submit.'],
         ];
@@ -189,8 +191,11 @@ function cms_booking_create(array $data, array $screenshotFile): array
 
     $savedFile = cms_booking_save_screenshot($screenshotFile);
     if (!$savedFile['ok']) {
+        $code = (string) ($savedFile['code'] ?? '');
         return [
             'ok' => false,
+            // The visitor can fix a wrong or oversized file; a file we could not store is our problem.
+            'kind' => $code === 'file_too_large' ? 'too_large' : ($code === 'upload_failed' ? 'server' : 'upload'),
             'error' => (string) ($savedFile['error'] ?? 'Screenshot upload failed.'),
             'fields' => ['payment_screenshot' => (string) ($savedFile['error'] ?? 'Upload failed.')],
         ];
@@ -239,7 +244,8 @@ function cms_booking_create(array $data, array $screenshotFile): array
 
     if (!cms_events_db_ready()) {
         $msg = cms_events_migration_error() ?? 'Events database is not ready.';
-        return ['ok' => false, 'error' => $msg];
+        @unlink(cms_uploads_dir() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $savedFile['path']));
+        return ['ok' => false, 'kind' => 'database', 'error' => $msg, 'detail' => $msg];
     }
 
     try {
@@ -265,7 +271,13 @@ function cms_booking_create(array $data, array $screenshotFile): array
         return ['ok' => true, 'bookingId' => $id];
     } catch (Throwable $e) {
         @unlink(cms_uploads_dir() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $savedFile['path']));
-        return ['ok' => false, 'error' => 'Could not save booking. Please try again.'];
+        // The visitor gets a plain message; the real cause goes to the problem log.
+        return [
+            'ok' => false,
+            'kind' => 'database',
+            'error' => 'Could not save booking. Please try again.',
+            'detail' => get_class($e) . ': ' . $e->getMessage(),
+        ];
     }
 }
 

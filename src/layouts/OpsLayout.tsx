@@ -63,6 +63,7 @@ const navGroups: { label: string; icon: string; items: NavItem[] }[] = [
         icon: 'comments',
       },
       { to: ROUTES.adminStatistics, label: 'Statistics', end: true, icon: 'chart' },
+      { to: ROUTES.opsProblems, label: 'Form problems', end: true, icon: 'flag' },
       { to: ROUTES.opsSettings, label: 'Settings', end: true, icon: 'cogs' },
     ],
   },

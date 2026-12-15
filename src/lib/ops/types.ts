@@ -468,3 +468,35 @@ export type InvoiceBrief = {
   total: number
   last_sent: InvoiceSend | null
 }
+
+/** One thing that went wrong for a visitor on a public form (see cms/includes/problem-log.php). */
+export type OpsProblem = {
+  ref: string
+  /** UTC, e.g. 2026-12-16T05:03:00Z */
+  at: string
+  form: string
+  kind:
+    | 'validation'
+    | 'upload'
+    | 'too_large'
+    | 'database'
+    | 'server'
+    | 'payload'
+    | 'network'
+    | 'timeout'
+    | 'response'
+  message: string
+  agent?: string
+  context?: {
+    contact?: { name?: string; phone?: string; email?: string }
+    category?: string
+    event_date?: string
+    fields?: Record<string, string>
+    http_status?: number
+    reply_start?: string
+    reported_by?: string
+    screenshot?: { name?: string; type?: string; size?: number; error?: number }
+    screenshot_kb?: number
+    [key: string]: unknown
+  }
+}

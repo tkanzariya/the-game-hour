@@ -26,6 +26,7 @@ import type {
   InvoiceRecord,
   InvoiceSend,
   OpsInquiry,
+  OpsProblem,
   OpsInquiryFieldErrors,
   OpsInquiryInput,
   PublicInquiry,
@@ -48,6 +49,7 @@ const PUBLIC_INQUIRY_SUBMIT = '/cms/api/inquiry/submit.php'
 const INVENTORY_URL = '/cms/api/ops/inventory.php'
 const TEAM_URL = '/cms/api/ops/team.php'
 const SUMMARY_URL = '/cms/api/ops/summary.php'
+const PROBLEMS_URL = '/cms/api/ops/problems.php'
 
 type JsonMap = Record<string, unknown>
 
@@ -1021,6 +1023,21 @@ export async function sendTestEmail(
       return { ok: false, error: String(data.error ?? 'The test email could not be sent.') }
     }
     return { ok: true, message: String(data.message ?? 'Test email sent.') }
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your connection.' }
+  }
+}
+
+export async function fetchProblems(): Promise<
+  { ok: true; problems: OpsProblem[] } | { ok: false; error: string }
+> {
+  try {
+    const res = await opsFetch(PROBLEMS_URL)
+    const data = await readJson(res)
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: String(data.error ?? 'Could not load the problem log.') }
+    }
+    return { ok: true, problems: (data.problems as OpsProblem[]) ?? [] }
   } catch {
     return { ok: false, error: 'Could not reach the server. Check your connection.' }
   }
