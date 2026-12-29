@@ -70,3 +70,11 @@
 
 # Anything else does not exist
 ErrorDocument 404 /404.html
+
+# Pages are checked again on every visit, so a phone that has had the site or admin open for weeks
+# gets the current version instead of one that points to files an update has since removed.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

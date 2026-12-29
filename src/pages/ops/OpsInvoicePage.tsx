@@ -55,6 +55,12 @@ type LoadState =
       signature: string | null
     }
 
+/** Says why the PDF failed, so a phone that cannot make it can be diagnosed from a screenshot. */
+function pdfFailure(error: unknown): string {
+  const reason = error instanceof Error ? error.message : String(error)
+  return `The PDF could not be made. Reload the page and try again; your invoice is saved. (${reason.slice(0, 160)})`
+}
+
 const STATE_LABEL: Record<PaymentState, string> = {
   unpaid: 'Not paid yet',
   advance: 'Advance received',
@@ -221,6 +227,8 @@ function InvoiceEditor({
   const [attempted, setAttempted] = useState(false)
   const [serverErrors, setServerErrors] = useState<InvoiceFieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
+  // A failed PDF is put right by reloading, so that error offers the button.
+  const [canReload, setCanReload] = useState(false)
   const [busy, setBusy] = useState<'save' | 'download' | 'send' | null>(null)
   const [previewModel, setPreviewModel] = useState<InvoicePdfModel | null>(null)
   // Which GST choice to return to when GST is switched back on.
@@ -277,7 +285,10 @@ function InvoiceEditor({
   /** The PDF for what is on screen right now, saved or not. */
   const renderBlob = useCallback(async (): Promise<Blob> => {
     const [{ renderInvoicePdf }, model] = await Promise.all([
-      import('@/components/ops/invoices/renderInvoicePdf'),
+      // Fails when the page is older than the last update of the site, or the connection dropped.
+      import('@/components/ops/invoices/renderInvoicePdf').catch(() => {
+        throw new Error('the PDF tool did not load')
+      }),
       buildInvoiceModel({ profile: data.profile, event, form, signature }),
     ])
     return renderInvoicePdf(model)
@@ -303,6 +314,7 @@ function InvoiceEditor({
   const persist = async (): Promise<boolean> => {
     setAttempted(true)
     setFormError(null)
+    setCanReload(false)
     if (Object.keys(clientErrors).length > 0) {
       setFormError('Check the highlighted fields.')
       return false
@@ -347,8 +359,9 @@ function InvoiceEditor({
       if (!(await persist())) return
       saveBlob(await renderBlob(), fileName)
       notify('Invoice downloaded')
-    } catch {
-      setFormError('The PDF could not be made. Please try again.')
+    } catch (error) {
+      setFormError(pdfFailure(error))
+      setCanReload(true)
     } finally {
       setBusy(null)
     }
@@ -389,7 +402,7 @@ function InvoiceEditor({
     // Make the file now: apps may only be opened straight from a click, not after a wait.
     renderBlob()
       .then(setPdf)
-      .catch(() => setPdfError('The PDF could not be made. Close this and try again.'))
+      .catch((error) => setPdfError(pdfFailure(error)))
   }
 
   const sendEmail = async (values: SendValues) => {
@@ -469,12 +482,6 @@ function InvoiceEditor({
             </Link>
             .
           </span>
-        </div>
-      ) : null}
-
-      {formError ? (
-        <div role="alert" className="alert alert-error">
-          <span>{formError}</span>
         </div>
       ) : null}
 
@@ -799,6 +806,24 @@ function InvoiceEditor({
       </section>
 
       <div className="bg-base-200/90 border-base-300 sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-box sm:border">
+        {/* Next to the buttons: at the top of the page a phone would never show it. */}
+        {formError ? (
+          <div
+            role="alert"
+            className="bg-error text-error-content rounded-box flex w-full flex-wrap items-center justify-between gap-2 p-3 text-sm"
+          >
+            <span className="min-w-0 flex-1 break-words">{formError}</span>
+            {canReload ? (
+              <button
+                type="button"
+                className="btn h-11"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {dirty && saved ? (
           <span className="text-base-content/70 mr-auto text-sm">Unsaved changes</span>
         ) : null}

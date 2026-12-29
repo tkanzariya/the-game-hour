@@ -225,11 +225,20 @@ export function SendSheet({
         ))}
       </div>
 
-      <p className="text-base-content/70 flex items-center gap-2 text-sm">
+      <p className="text-base-content/70 flex flex-wrap items-center gap-2 text-sm">
         {pdf ? (
           <>PDF ready: {fileName}</>
         ) : pdfError ? (
-          <span className="text-error">{pdfError}</span>
+          <>
+            <span className="text-error break-words">{pdfError}</span>
+            <button
+              type="button"
+              className="btn h-11"
+              onClick={() => window.location.reload()}
+            >
+              Reload page
+            </button>
+          </>
         ) : (
           <>
             <span className="loading loading-spinner loading-xs" /> Making the PDF
