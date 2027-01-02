@@ -2,30 +2,18 @@
   "meta": {
     "source": "The Game Hour social profiles",
     "generated": "2026-05-23",
-    "note": "Instagram and LinkedIn only — the two channels promoted for conversion and trust."
+    "note": "Shown in the footer and on the contact page."
   },
   "items": [
     {
       "id": "instagram",
       "url": "https://www.instagram.com/thegamehour",
-      "label": "Instagram",
-      "abbr": "IG",
-      "lines": [
-        "Real events.",
-        "Real photos.",
-        "Real experiences."
-      ]
+      "label": "Instagram"
     },
     {
       "id": "linkedin",
       "url": "https://www.linkedin.com/company/the-game-hour/",
-      "label": "LinkedIn",
-      "abbr": "IN",
-      "lines": [
-        "Corporate credibility.",
-        "Professional event expertise.",
-        "Business trust."
-      ]
+      "label": "LinkedIn"
     }
   ]
 }

@@ -109,15 +109,18 @@ $sendHtml = static function (string $file, int $status = 200): bool {
 // Pages that moved
 $moved = [
     '#^/services/school-and-collage-event/?$#' => '/services/school-and-college-events',
-    '#^/school-and-collage-event\.html$#' => '/services/school-and-college-events',
-    '#^/(birthday-games|corporate-games|social-gathering-games|game-festival|wedding-or-haldi-games|traditional-games|bollywood-games)\.html$#' => '/services/$1',
+    '#^/school-and-collage-event(\.html)?/?$#' => '/services/school-and-college-events',
+    '#^/(birthday-games|corporate-games|social-gathering-games|game-festival|wedding-or-haldi-games|traditional-games|bollywood-games)(\.html)?/?$#' => '/services/$1',
+    '#^/(about|contact)(-us)?\.html$#' => '/$1',
+    '#^/(about|contact)-us/?$#' => '/$1',
+    '#^/(gallery|book)\.html$#' => '/$1',
+    '#^/index(\.html)?$#i' => '/',
     '#^/corporate-events/?$#' => '/services/corporate-games',
     '#^/birthday-events/?$#' => '/services/birthday-games',
     '#^/school-events/?$#' => '/services/school-and-college-events',
     '#^/wedding-events/?$#' => '/services/wedding-or-haldi-games',
     '#^/social-gathering/?$#' => '/services/social-gathering-games',
     '#^/bollywood/?$#' => '/services/bollywood-games',
-    '#^/(traditional-games|game-festival)/?$#' => '/services/$1',
     '#^/(services|game-library)/?$#' => '/',
 ];
 foreach ($moved as $pattern => $target) {

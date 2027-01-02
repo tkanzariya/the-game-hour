@@ -1,7 +1,1 @@
-export {
-  getSiteMetrics,
-  getSiteMetric,
-  getStatsSection,
-  getStatsMeta,
-  type StatsSectionKey,
-} from '@/lib/content/stats'
+export { getSiteMetrics, getSiteMetric, getStatsMeta } from '@/lib/content/stats'

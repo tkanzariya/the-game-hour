@@ -1,29 +1,29 @@
-import { Section } from '@/components/Section'
-import { IconChip } from '@/components/Icon'
-import { Reveal, RevealItem } from '@/components/motion'
-import { resolveIconName } from '@/lib/service-icons'
-import { getHomeWhyUsContent } from '@/lib/content/home'
-import SectionIntro from './SectionIntro'
+import { Photo } from '@/components/site'
+import { getHomeContent } from '@/lib/content/home'
 
 export default function HomeWhyUs() {
-  const content = getHomeWhyUsContent()
-
+  const { whyUs } = getHomeContent()
   return (
-    <Section tone="muted" id="why-us" profile="marketing">
-      <SectionIntro title={content.title} subtitle={content.subtitle} />
-      <Reveal staggerChildren className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {content.reasons.map((reason) => (
-          <RevealItem key={reason.title}>
-            <article className="surface-clay h-full rounded-2xl p-6 transition-brand hover:-translate-y-1 hover:shadow-card-hover">
-              <IconChip name={resolveIconName(reason.icon)} size="lg" />
-              <h3 className="mt-4 font-heading text-lg font-bold text-primary">{reason.title}</h3>
-              <p className="mt-2 font-body text-sm leading-relaxed text-accent-muted-grey">
-                {reason.description}
-              </p>
-            </article>
-          </RevealItem>
-        ))}
-      </Reveal>
-    </Section>
+    <section className="g-why g-split" id="why-us">
+      <div className="g-split-photo">
+        <Photo
+          slot="bollywood-games-slider-1"
+          alt="Colleagues cheering with their arms in the air"
+          sizes="(max-width: 800px) 100vw, 50vw"
+        />
+      </div>
+      <div className="g-split-copy">
+        <h2 className="g-h2">{whyUs.title}</h2>
+        <p className="g-lead">{whyUs.subtitle}</p>
+        <dl className="g-list">
+          {whyUs.reasons.map(({ title, description }) => (
+            <div key={title}>
+              <dt>{title}</dt>
+              <dd>{description}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   )
 }

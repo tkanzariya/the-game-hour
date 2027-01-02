@@ -5,19 +5,6 @@ import type { FaqItem, FaqsContentData } from '@/data/types'
 
 const faqsData = faqsJson as FaqsContentData
 
-const SERVICE_FAQ_CATEGORIES: Record<string, string[]> = {
-  'corporate-games': ['general', 'booking', 'corporate', 'services'],
-  'birthday-games': ['general', 'booking', 'services'],
-  'social-gathering-games': ['general', 'booking', 'services'],
-  'game-festival': ['general', 'booking', 'services'],
-  'school-and-collage-event': ['general', 'booking', 'services'],
-  'wedding-or-haldi-games': ['general', 'booking', 'services'],
-  'traditional-games': ['general', 'booking', 'services'],
-  'bollywood-games': ['general', 'booking', 'services'],
-}
-
-const DEFAULT_CATEGORIES = ['general', 'booking', 'services']
-
 function resolveBookingFaqAnswer(): string {
   const contact = getContactInfo()
   const booking = getBookingLinks()
@@ -26,33 +13,28 @@ function resolveBookingFaqAnswer(): string {
 }
 
 function resolveFaqItem(item: FaqsContentData['items'][number]): FaqItem {
-  if ('dynamic' in item && item.dynamic) {
-    return {
-      id: item.id,
-      question: item.question,
-      answer: resolveBookingFaqAnswer(),
-      category: item.category,
-    }
-  }
-
-  const staticItem = item as Extract<FaqsContentData['items'][number], { answer: string }>
   return {
-    id: staticItem.id,
-    question: staticItem.question,
-    answer: staticItem.answer,
-    category: staticItem.category,
+    id: item.id,
+    question: item.question,
+    answer: item.answer ?? resolveBookingFaqAnswer(),
   }
 }
 
-export function getFaqsSection() {
-  return faqsData.sections.service
+export function getFaqsSection(page: 'home' | 'service') {
+  return faqsData.sections[page]
 }
 
 export function getAllFaqs(): FaqItem[] {
   return faqsData.items.map(resolveFaqItem)
 }
 
+export function getHomeFaqs(): FaqItem[] {
+  return faqsData.items.filter((item) => item.home).map(resolveFaqItem)
+}
+
+/** The service's own questions first, then the ones every event shares. */
 export function getFaqsForService(slug: string): FaqItem[] {
-  const categories = SERVICE_FAQ_CATEGORIES[slug] ?? DEFAULT_CATEGORIES
-  return getAllFaqs().filter((item) => categories.includes(item.category ?? 'general'))
+  return faqsData.items
+    .filter((item) => !item.services || item.services.includes(slug))
+    .map(resolveFaqItem)
 }

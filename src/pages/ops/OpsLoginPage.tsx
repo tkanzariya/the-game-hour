@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Seo } from '@/components/Seo'
+import { getPhoto } from '@/lib/photos'
 import { useOpsAuth } from '@/lib/ops/auth'
 import { ROUTES } from '@/constants/routes'
 import { buildSeo } from '@/utils/seo'
@@ -34,7 +35,8 @@ export default function OpsLoginPage() {
   }
 
   const from = (location.state as { from?: string } | null)?.from
-  const destination = from?.startsWith('/admin/') && !from.startsWith('/admin/login') ? from : ROUTES.ops
+  const destination =
+    from?.startsWith('/admin/') && !from.startsWith('/admin/login') ? from : ROUTES.ops
   if (user) return <Navigate to={destination} replace />
 
   const onSubmit = async (event: FormEvent) => {
@@ -51,12 +53,17 @@ export default function OpsLoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-base-200 px-4">
+    <div className="ops-login">
       <Seo {...seo} />
-      <div className="card w-full max-w-md bg-base-100 shadow">
-        <form className="card-body" onSubmit={onSubmit}>
-          <h1 className="card-title">Operations</h1>
-          <p>Sign in to manage events and website content.</p>
+      <div className="ops-login-photo">
+        <img src={getPhoto('homepage-main').src} alt="" />
+      </div>
+      <main className="flex">
+        <form onSubmit={onSubmit}>
+          <div>
+            <h1>Sign in</h1>
+            <p className="mt-2">Events, money, team and website for The Game Hour.</p>
+          </div>
           {error ? (
             <div role="alert" className="alert alert-error">
               <span>{error}</span>
@@ -65,8 +72,8 @@ export default function OpsLoginPage() {
           {isLocalHost() ? (
             <div role="alert" className="alert alert-info">
               <span>
-                Local JSON mode. Run <kbd className="kbd kbd-sm">npm run local</kbd> (or keep{' '}
-                <kbd className="kbd kbd-sm">cms:dev</kbd> plus Vite). Sign in with{' '}
+                Local JSON mode. Run <kbd className="kbd kbd-sm">npm run local</kbd> (or
+                keep <kbd className="kbd kbd-sm">cms:dev</kbd> plus Vite). Sign in with{' '}
                 <kbd className="kbd kbd-sm">devadmin</kbd> /{' '}
                 <kbd className="kbd kbd-sm">dev123</kbd>.
               </span>
@@ -96,14 +103,18 @@ export default function OpsLoginPage() {
               required
             />
           </fieldset>
-          <div className="card-actions mt-2">
-            <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          <div>
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg btn-block"
+              disabled={submitting}
+            >
               {submitting ? <span className="loading loading-spinner" /> : null}
               Sign in
             </button>
           </div>
         </form>
-      </div>
+      </main>
     </div>
   )
 }

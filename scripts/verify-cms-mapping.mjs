@@ -14,13 +14,13 @@ import {
 } from '../src/data/image-keys.ts'
 
 const CRITICAL = [
-  { label: 'Home hero', key: 'homepage-hero', path: 'homepage/hero.webp' },
-  { label: 'Gallery hero', key: 'gallery-hero', path: 'gallery/gallery-hero.webp' },
+  { label: 'Home top photo', key: 'homepage-main', path: 'homepage/hero.webp' },
+  { label: 'Gallery hero', key: 'gallery-hero', path: 'services/game-festival/slider-2.webp' },
   { label: 'Gallery featured 1', key: 'gallery-featured-1', path: 'gallery/moments/moment-1.webp' },
   { label: 'Gallery event moment 1', key: 'gallery-event-moment-1', path: 'gallery/event-gallery-1.webp' },
-  { label: 'Gallery story 1', key: 'gallery-story-1', path: 'gallery/event-gallery-2.webp' },
+  { label: 'Gallery story 1', key: 'gallery-story-1', path: 'gallery/moments/moment-2.webp' },
   { label: 'Games & activities 1', key: 'homepage-about-teaser', path: 'homepage/about-teaser.webp' },
-  { label: 'Home teaser 1', key: 'homepage-moment-1', path: 'gallery/moments/moment-1.webp' },
+  { label: 'Home teaser 1', key: 'homepage-moment-1', path: 'services/wedding-or-haldi-games/gallery-3.webp' },
 ]
 
 let failed = 0

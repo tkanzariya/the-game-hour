@@ -5,8 +5,8 @@
     "note": "Stats section appears on the homepage only. Edit metrics here; hero badge updates automatically."
   },
   "metrics": [
-    { "id": "events-hosted", "value": "50+", "label": "Events Hosted" },
-    { "id": "participants", "value": "3,000+", "label": "Participants Engaged" },
+    { "id": "events-hosted", "value": "100+", "label": "Events Hosted" },
+    { "id": "participants", "value": "6,000+", "label": "Participants Engaged" },
     { "id": "games-conducted", "value": "100+", "label": "Games Conducted" },
     { "id": "cities-served", "value": "6", "label": "Cities Served" }
   ],

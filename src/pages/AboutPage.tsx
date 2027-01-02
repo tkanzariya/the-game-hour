@@ -1,12 +1,12 @@
 import { Seo } from '@/components/Seo'
 import {
   AboutBelieveInPlay,
-  AboutExperiencesInvite,
   AboutFinalCta,
-  AboutGalleryInvite,
+  AboutGallery,
   AboutHero,
   AboutStory,
 } from '@/sections/about'
+import { useSiteData } from '@/hooks/useSiteData'
 import { ROUTES } from '@/constants/routes'
 import { SITE } from '@/utils/constants'
 import { buildSeo } from '@/utils/seo'
@@ -20,17 +20,15 @@ const aboutSeo = buildSeo({
 })
 
 export default function AboutPage() {
+  useSiteData()
   return (
     <>
       <Seo {...aboutSeo} />
-      <main>
-        <AboutHero />
-        <AboutStory />
-        <AboutBelieveInPlay />
-        <AboutGalleryInvite />
-        <AboutExperiencesInvite />
-        <AboutFinalCta />
-      </main>
+      <AboutHero />
+      <AboutStory />
+      <AboutBelieveInPlay />
+      <AboutGallery />
+      <AboutFinalCta />
     </>
   )
 }

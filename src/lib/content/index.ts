@@ -1,11 +1,4 @@
-export {
-  getSiteMetrics,
-  getSiteMetric,
-  getStatsSection,
-  getStatsMeta,
-  getHomeGalleryTeaser,
-  type StatsSectionKey,
-} from './stats'
+export { getSiteMetrics, getSiteMetric, getStatsMeta } from './stats'
 export {
   getBookingLinks,
   getDefaultBookingUrl,
@@ -22,26 +15,17 @@ export {
   getContactInfo,
   getFooterContent,
 } from './company'
+export { getSocialLinks, getSocialLink, getSocialUrlsRecord } from './social'
 export {
-  getSocialLinks,
-  getSocialLink,
-  getSocialUrlsRecord,
-  getSocialMessagingLines,
-} from './social'
-export {
-  getTestimonialsMeta,
+  getGoogleReviews,
   getTestimonialsSection,
-  getServiceTestimonialsSubtitle,
   getAllTestimonials,
   getHomeTestimonials,
   getTestimonialsByService,
   getServicePageTestimonials,
 } from './testimonials'
-export { getFaqsSection, getAllFaqs, getFaqsForService } from './faqs'
-export {
-  getGalleryStoriesContent,
-  getGalleryStoryServiceLinkLabel,
-} from './gallery-stories'
+export { getFaqsSection, getAllFaqs, getHomeFaqs, getFaqsForService } from './faqs'
+export { getGalleryStoriesContent } from './gallery-stories'
 export {
   getTrustLogosContent,
   getTrustLogos,
@@ -54,12 +38,7 @@ export {
   getClientLogos,
   hasClientLogos,
 } from './client-logos'
-export {
-  getHomeContent,
-  getHomeHeroContent,
-  getHomeWhyUsContent,
-  getHomeHowItWorksContent,
-} from './home'
+export { getHomeContent } from './home'
 export {
   getEventStoriesContent,
   getAllEventStories,

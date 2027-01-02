@@ -49,36 +49,37 @@ export default function ChooseGamesPage() {
     noIndex: true,
   })
 
+  const inquiry = state.kind === 'ready' ? state.inquiry : null
+
   return (
-    <div className="bg-base-200 flex min-h-svh flex-col">
+    <div className="site">
       <Seo {...seo} />
-      <header className="bg-primary text-primary-content">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <img src={getLogoUrl('dark')} alt="The Game Hour" className="h-10 w-auto" />
-          {state.kind === 'ready' && state.inquiry.status !== 'submitted' ? (
-            <ClosesPill inquiry={state.inquiry} />
+      <header className="g-pick-head">
+        <div className="g-wrap">
+          <img src={getLogoUrl('dark')} alt="The Game Hour" width={512} height={495} />
+          {inquiry && !['submitted', 'expired'].includes(inquiry.status) ? (
+            <TimeLeft inquiry={inquiry} />
           ) : null}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+      <main className="flex flex-1 flex-col">
         {state.kind === 'loading' ? (
           <div
-            className="flex flex-col gap-4"
+            className="g-wrap flex flex-col gap-5 py-12"
             role="status"
             aria-label="Loading your games"
           >
-            <div className="skeleton h-10 w-2/3 rounded-lg" />
-            <div className="skeleton h-5 w-1/2 rounded-lg" />
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="skeleton h-16 w-2/3" />
+            <div className="skeleton h-6 w-1/2" />
+            <div className="g-picks mt-6">
               {Array.from({ length: 3 }, (_, i) => (
-                <div key={i} className="skeleton h-72 rounded-2xl" />
+                <div key={i} className="skeleton h-72" />
               ))}
             </div>
           </div>
         ) : state.kind === 'error' ? (
           <Message
-            icon="flag"
             title={
               state.code === 'not_found'
                 ? 'This link isn’t valid'
@@ -91,12 +92,8 @@ export default function ChooseGamesPage() {
             }
             action={
               state.code === 'not_found' ? null : (
-                <button
-                  type="button"
-                  className="btn btn-primary h-12"
-                  onClick={() => void load()}
-                >
-                  Try Again
+                <button type="button" className="g-btn" onClick={() => void load()}>
+                  Try again
                 </button>
               )
             }
@@ -119,7 +116,7 @@ function Ready({
   onRefresh: () => Promise<void>
 }) {
   const contact = getContactInfo()
-  const first = inquiry.customer_name.trim().split(/\s+/)[0] || 'there'
+  const first = inquiry.customer_name.trim().split(/\s+/)[0] || ''
   const left = useMsLeft(inquiry.expires_at, inquiry.server_time)
 
   const [chosen, setChosen] = useState<number[]>(inquiry.selected_ids)
@@ -179,65 +176,41 @@ function Ready({
       href={contact.whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="btn btn-primary h-12 gap-2"
+      className="g-btn"
     >
-      <Icon name="comments" size="sm" />
       Message us on WhatsApp
     </a>
   )
 
   if (inquiry.status === 'submitted') {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
-        <span
-          aria-hidden
-          className="bg-success text-success-content flex size-16 items-center justify-center rounded-full"
-        >
-          <Icon name="check" size="lg" />
-        </span>
-        <div>
-          <h1 className="font-heading text-primary text-3xl font-bold">
-            Thank you, {first}!
-          </h1>
-          <p className="text-base-content/70 mt-2">
+      <section className="g-pick-note">
+        <div className="g-wrap">
+          <h1>Thank you{first ? `, ${first}` : ''}!</h1>
+          <p className="g-lead">
             We’ve received your games. Our team will be in touch soon to plan your
             event.
           </p>
+          <h2>Your games</h2>
+          <ul className="g-pick-list">
+            {games
+              .filter((game) => inquiry.selected_ids.includes(game.id))
+              .map((game) => (
+                <li key={game.id}>{game.name}</li>
+              ))}
+          </ul>
+          <p>Need to change something? Message us and we’ll help.</p>
+          {contactActions}
         </div>
-        <section
-          className="card card-border bg-base-100 w-full text-left"
-          aria-labelledby="your-games"
-        >
-          <div className="card-body gap-2 p-5">
-            <h2 id="your-games" className="font-heading text-lg font-semibold">
-              Your games
-            </h2>
-            <ul className="divide-base-200 divide-y">
-              {games
-                .filter((game) => inquiry.selected_ids.includes(game.id))
-                .map((game) => (
-                  <li key={game.id} className="flex min-h-12 items-center gap-3 py-2">
-                    <Icon name="check" size="sm" className="text-success" />
-                    <span className="font-medium">{game.name}</span>
-                  </li>
-                ))}
-            </ul>
-          </div>
-        </section>
-        <p className="text-base-content/60 text-sm">
-          Need to change something? Message us and we’ll help.
-        </p>
-        {contactActions}
-      </div>
+      </section>
     )
   }
 
   if (inquiry.status === 'expired' || left <= 0) {
     return (
       <Message
-        icon="clock"
         title="This link has expired"
-        body={`Hi ${first}, the time to choose games on this link has passed. Message us and we’ll send you a fresh one.`}
+        body={`The time to choose games on this link has passed. Message us and we’ll send you a fresh one.`}
         action={contactActions}
       />
     )
@@ -252,75 +225,73 @@ function Ready({
   ].filter(Boolean)
 
   return (
-    <div className="flex flex-col gap-6 pb-28">
-      <div className="max-w-2xl">
-        <h1 className="font-heading text-primary text-3xl leading-tight font-bold sm:text-4xl">
-          Hi {first}, choose your games
-        </h1>
-        <p className="text-base-content/70 mt-2 text-lg">
-          {details.length > 0
-            ? `We picked these for your ${details.join(' · ')}. `
-            : ''}
-          Tap the ones you’d love to play.
-          {max ? ` You can choose up to ${max}.` : ''}
-        </p>
+    <>
+      <div className="g-pick-top">
+        <div className="g-wrap">
+          <h1>{first ? `${first}, choose` : 'Choose'} your games</h1>
+          <p className="g-lead">
+            {details.length > 0 ? `Picked for your ${details.join(', ')}. ` : ''}
+            Tap the ones you’d love to play.
+            {max ? ` You can choose up to ${max}.` : ''}
+          </p>
+        </div>
       </div>
 
-      {games.length > 8 ? (
-        <label className="input bg-base-100 h-12 w-full sm:max-w-sm">
-          <Icon name="search" size="sm" className="text-base-content/50" />
-          <input
-            type="search"
-            placeholder="Search games"
-            aria-label="Search games"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      ) : null}
+      <div className="g-wrap flex flex-1 flex-col gap-6 pt-8 pb-36">
+        {games.length > 8 ? (
+          <label className="input bg-base-100 h-12 w-full sm:max-w-sm">
+            <Icon name="search" size="sm" className="text-base-content/50" />
+            <input
+              type="search"
+              placeholder="Search games"
+              aria-label="Search games"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+        ) : null}
 
-      {visible.length === 0 ? (
-        <p className="text-base-content/70" role="status">
-          No games match that search.
-        </p>
-      ) : (
-        <ul className="grid gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((game) => (
-            <li key={game.id}>
-              <ChooseGameCard
-                game={game}
-                selected={chosen.includes(game.id)}
-                blocked={atMax}
-                onToggle={toggle}
-                onOpenDetails={setDetailId}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+        {visible.length === 0 ? (
+          <p className="text-base-content/70" role="status">
+            No games match that search.
+          </p>
+        ) : (
+          <ul className="g-picks">
+            {visible.map((game) => (
+              <li key={game.id}>
+                <ChooseGameCard
+                  game={game}
+                  selected={chosen.includes(game.id)}
+                  blocked={atMax}
+                  onToggle={toggle}
+                  onOpenDetails={setDetailId}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
-      <div className="bg-base-100/95 border-base-300 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
-          <p className="text-sm" aria-live="polite">
-            <span className="text-primary text-lg font-bold">{chosen.length}</span>{' '}
-            {chosen.length === 1 ? 'game' : 'games'} chosen
-            {max ? <span className="text-base-content/60"> · up to {max}</span> : null}
+      <div className="g-pick-bar">
+        <div className="g-wrap">
+          <p aria-live="polite">
+            <b>{chosen.length}</b> {chosen.length === 1 ? 'game' : 'games'} chosen
             {atMax ? (
-              <span className="text-base-content/60 block text-xs">
-                That’s the most you can choose. Remove one to swap.
-              </span>
+              <span>That’s the most you can choose. Remove one to swap.</span>
+            ) : max ? (
+              <span>Up to {max}</span>
             ) : null}
           </p>
           <button
             type="button"
-            className="btn btn-primary h-12 min-w-40 text-base"
+            className="g-btn"
             disabled={chosen.length === 0}
             onClick={() => {
               setSendError(null)
               setReviewing(true)
             }}
           >
-            Review &amp; Send
+            Review and send
           </button>
         </div>
       </div>
@@ -343,49 +314,33 @@ function Ready({
         onClose={() => setReviewing(false)}
         onSend={() => void send()}
       />
-    </div>
+    </>
   )
 }
 
-function ClosesPill({ inquiry }: { inquiry: PublicInquiry }) {
+function TimeLeft({ inquiry }: { inquiry: PublicInquiry }) {
   const left = useMsLeft(inquiry.expires_at, inquiry.server_time)
   if (left <= 0) return null
   const urgent = left < 15 * 60000
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold',
-        urgent ? 'bg-warning text-warning-content' : 'bg-white/15 text-white',
-      )}
-    >
-      <Icon name="clock" size="sm" />
-      Open for {formatCountdown(left)}
-    </span>
-  )
+  return <p className={cn(urgent && 'is-urgent')}>Open for {formatCountdown(left)}</p>
 }
 
 function Message({
-  icon,
   title,
   body,
   action,
 }: {
-  icon: string
   title: string
   body: string
   action: ReactNode
 }) {
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-12 text-center">
-      <span
-        aria-hidden
-        className="bg-primary/10 text-primary flex size-16 items-center justify-center rounded-full"
-      >
-        <Icon name={icon} size="lg" />
-      </span>
-      <h1 className="font-heading text-primary text-2xl font-bold">{title}</h1>
-      <p className="text-base-content/70">{body}</p>
-      {action}
-    </div>
+    <section className="g-pick-note">
+      <div className="g-wrap">
+        <h1>{title}</h1>
+        <p className="g-lead">{body}</p>
+        {action}
+      </div>
+    </section>
   )
 }

@@ -1,10 +1,12 @@
+import { isLiveSite } from './live'
+
 /** Microsoft Clarity project ID — production session recordings & heatmaps. */
 export const CLARITY_PROJECT_ID = 'x6t7glrd45'
 
 let initialized = false
 
 export function isClarityEnabled(): boolean {
-  return import.meta.env.PROD
+  return isLiveSite()
 }
 
 /** Inject Clarity tag once. No-op in development and if already loaded. */

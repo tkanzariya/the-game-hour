@@ -1,63 +1,59 @@
+import { useRef, type CSSProperties, type FocusEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/Button'
-import { GalleryCard } from '@/components/GalleryCard'
-import { Section } from '@/components/Section'
-import { Reveal, RevealItem } from '@/components/motion'
+import { ShotButton, shotRatio, type Shot } from '@/components/site'
 import { ROUTES } from '@/constants/routes'
-import { galleryData } from '@/data'
-import { useCmsImages } from '@/components/CmsImages'
-import { getHomeGalleryTeaser } from '@/lib/content/stats'
-import { getImageByKey } from '@/lib/assets'
-import { toLightboxGallery } from '@/lib/lightbox'
-import SectionIntro from './SectionIntro'
+import { HOME_MOMENT_CMS_KEYS } from '@/data/image-keys'
+import { getHomeContent } from '@/lib/content/home'
 
+/** On wide screens the heading stays and the photos travel sideways as the page scrolls. Phones swipe. */
 export default function HomeGalleryMoments() {
-  const teaser = getHomeGalleryTeaser()
-  const { loaded } = useCmsImages()
-  const maxItems = teaser?.maxItems ?? 4
-  const moments = galleryData.items
-    .filter((item) => item.id.startsWith('home-moment'))
-    .slice(0, maxItems)
-  const lightboxGallery = loaded
-    ? toLightboxGallery(
-        moments.map((item, index) => ({
-          src: getImageByKey(`homepage-moment-${index + 1}`),
-          alt: item.alt,
-          caption: item.caption,
-        })),
-      )
-    : []
+  const sectionRef = useRef<HTMLElement>(null)
+  const { moments } = getHomeContent()
+  const shots: Shot[] = HOME_MOMENT_CMS_KEYS.map((slot, index) => ({
+    slot,
+    alt: `${moments.captions[index]}, a Game Hour event`,
+    caption: moments.captions[index],
+  }))
+
+  // Tabbing to a photo that is still off to the side: scroll the page to where it is in view.
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const section = sectionRef.current
+    const strip = event.currentTarget
+    const pinned = section && section.offsetHeight > innerHeight * 2
+    if (!pinned || !event.target.matches(':focus-visible')) return
+    const share = Math.min(
+      event.target.parentElement!.offsetLeft / (strip.offsetWidth - innerWidth),
+      1,
+    )
+    const top = section.getBoundingClientRect().top + scrollY
+    scrollTo({
+      top: top + (section.offsetHeight - innerHeight) * (0.04 + share * 0.92),
+    })
+  }
 
   return (
-    <Section id="moments" profile="marketing">
-      <SectionIntro
-        title={teaser?.title ?? 'A glimpse of the energy'}
-        subtitle={teaser?.subtitle ?? 'Four moments from real events. The full gallery has the rest.'}
-      />
-      <Reveal staggerChildren className="grid gap-4 sm:grid-cols-2">
-        {moments.map((item, index) => (
-          <RevealItem key={item.id}>
-            <GalleryCard
-              src={loaded ? getImageByKey(`homepage-moment-${index + 1}`) : undefined}
-              alt={item.alt}
-              caption={item.caption}
-              gallery={lightboxGallery}
-              galleryIndex={index}
-            />
-          </RevealItem>
-        ))}
-      </Reveal>
-      <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-        <Button variant="secondary" href={ROUTES.gallery}>
-          {teaser?.primaryLabel ?? 'View full gallery'}
-        </Button>
-        <Link
-          to={ROUTES.gallery}
-          className="text-sm font-semibold text-primary transition-brand hover:text-secondary-emphasis"
-        >
-          {teaser?.linkLabel ?? 'More photos from real events'} →
-        </Link>
+    <section className="g-moments" id="moments" data-scene="pin" ref={sectionRef}>
+      <div className="g-moments-pin">
+        <div className="g-wrap g-row">
+          <h2 className="g-h2">{moments.title}</h2>
+          <Link className="g-link" to={ROUTES.gallery}>
+            {moments.linkLabel}
+          </Link>
+        </div>
+        <div className="g-strip" onFocus={onFocus}>
+          {shots.map((shot, index) => (
+            <figure key={shot.slot}>
+              <ShotButton
+                shots={shots}
+                index={index}
+                sizes="(max-width: 800px) 85vw, 60vw"
+                style={{ '--r': shotRatio(shot.slot) } as CSSProperties}
+              />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
-    </Section>
+    </section>
   )
 }

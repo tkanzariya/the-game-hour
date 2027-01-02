@@ -24,10 +24,9 @@ const dashboard: NavItem = {
   icon: 'chart',
 }
 
-const navGroups: { label: string; icon: string; items: NavItem[] }[] = [
+const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: 'Events',
-    icon: 'calendar-check',
     items: [
       { to: ROUTES.opsEvents, label: 'Events', end: false, icon: 'list-check' },
       { to: ROUTES.opsCalendar, label: 'Calendar', end: true, icon: 'calendar-check' },
@@ -36,7 +35,6 @@ const navGroups: { label: string; icon: string; items: NavItem[] }[] = [
   },
   {
     label: 'Finances',
-    icon: 'chart-bar',
     items: [
       { to: ROUTES.opsPayments, label: 'Payments', end: true, icon: 'handshake' },
       { to: ROUTES.opsFinance, label: 'Finance', end: true, icon: 'chart-bar' },
@@ -44,7 +42,6 @@ const navGroups: { label: string; icon: string; items: NavItem[] }[] = [
   },
   {
     label: 'Resources',
-    icon: 'box-open',
     items: [
       { to: ROUTES.opsTeam, label: 'Team', end: true, icon: 'users' },
       { to: ROUTES.opsGames, label: 'Games', end: true, icon: 'puzzle-piece' },
@@ -53,7 +50,6 @@ const navGroups: { label: string; icon: string; items: NavItem[] }[] = [
   },
   {
     label: 'Website & settings',
-    icon: 'cogs',
     items: [
       { to: ROUTES.adminPhotos, label: 'Photos', end: true, icon: 'camera' },
       {
@@ -89,7 +85,7 @@ export default function OpsLayout() {
   const inputId = `ops-drawer-${drawerId}`
 
   const seo = buildSeo({
-    title: 'Operations',
+    title: pageTitle(location.pathname),
     description: 'The Game Hour operations workspace.',
     noIndex: true,
   })
@@ -120,26 +116,18 @@ export default function OpsLayout() {
 
   if (user.role !== 'admin') {
     return (
-      <div className="min-h-svh bg-base-200">
+      <div className="min-h-svh">
         <Seo {...seo} />
-        <div className="navbar bg-neutral text-neutral-content">
-          <div className="navbar-start">
-            <OpsBrand />
-          </div>
-          <div className="navbar-end">
-            <button
-              type="button"
-              className="btn btn-sm btn-secondary"
-              onClick={onLogout}
-            >
-              Log out
-            </button>
-          </div>
-        </div>
+        <header className="ops-bar lg:flex!">
+          <OpsLogo />
+          <button type="button" className="font-bold" onClick={onLogout}>
+            Log out
+          </button>
+        </header>
         <main className="mx-auto max-w-lg px-4 py-16">
-          <div className="card bg-base-100 shadow">
+          <div className="card bg-base-100">
             <div className="card-body">
-              <h1 className="card-title">Coach workspace coming soon</h1>
+              <h1>Coach workspace coming soon</h1>
               <p>
                 You are signed in as a coach. Event tools are limited to admins for now.
                 We will add your event list in a later phase.
@@ -159,85 +147,44 @@ export default function OpsLayout() {
   return (
     <div className="drawer lg:drawer-open">
       <Seo {...seo} />
-      <input id={inputId} type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content flex min-h-svh min-w-0 flex-col bg-base-200">
-        <header className="navbar border-b border-base-300 bg-base-100" data-ops-nav>
-          <div className="navbar-start gap-2">
-            <label
-              htmlFor={inputId}
-              className="btn btn-ghost btn-square drawer-button lg:hidden"
-              aria-label="Open menu"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-5"
-                aria-hidden
-              >
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </label>
-            <span className="font-heading text-sm font-semibold sm:text-base">
-              {pageTitle(location.pathname)}
-            </span>
-          </div>
-          <div className="navbar-end">
-            <button type="button" className="btn btn-sm" onClick={onLogout}>
-              Log out
-            </button>
-          </div>
+      <input
+        id={inputId}
+        type="checkbox"
+        className="drawer-toggle"
+        aria-label="Show the menu"
+      />
+      <div className="drawer-content flex min-h-svh min-w-0 flex-col">
+        <header className="ops-bar">
+          <Link to={ROUTES.ops}>
+            <OpsLogo />
+          </Link>
+          <label htmlFor={inputId}>Menu</label>
         </header>
-        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-3 py-4 sm:px-4 sm:py-6">
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
       </div>
       <div className="drawer-side z-40">
         <label htmlFor={inputId} aria-label="Close menu" className="drawer-overlay" />
-        <aside className="flex min-h-full w-64 flex-col border-r border-base-300 bg-neutral text-neutral-content">
-          <div className="px-3 pt-4">
-            <OpsBrand />
-          </div>
-          <nav className="grow px-2 py-4" aria-label="Admin navigation">
-            <ul className="menu w-full gap-1 p-0 text-base">
-              <SidebarLink item={dashboard} onClick={closeDrawer} />
-              {navGroups.map((group) => {
-                const active = group.items.some((item) =>
-                  matchesPage(item, location.pathname),
-                )
-                return (
-                  <li key={group.label}>
-                    <details key={active ? location.pathname : 'closed'} open={active}>
-                      <summary
-                        className={active ? 'font-semibold' : 'text-neutral-content/80'}
-                      >
-                        <Icon name={group.icon} size="sm" />
-                        {group.label}
-                      </summary>
-                      <ul className="my-1 gap-1">
-                        {group.items.map((item) => (
-                          <SidebarLink
-                            key={item.to}
-                            item={item}
-                            onClick={closeDrawer}
-                          />
-                        ))}
-                      </ul>
-                    </details>
-                  </li>
-                )
-              })}
-            </ul>
+        <aside className="ops-side">
+          <Link to={ROUTES.ops} className="ops-side-top" onClick={closeDrawer}>
+            <OpsLogo />
+            The Game Hour
+          </Link>
+          <nav aria-label="Admin navigation">
+            <SidebarLink item={dashboard} onClick={closeDrawer} />
+            {navGroups.map((group) => (
+              <div key={group.label}>
+                <p>{group.label}</p>
+                {group.items.map((item) => (
+                  <SidebarLink key={item.to} item={item} onClick={closeDrawer} />
+                ))}
+              </div>
+            ))}
           </nav>
-          <div className="flex flex-col gap-2 border-t border-neutral-content/15 p-4">
-            <OpsAccount name={user.name} email={user.email} />
-            <button
-              type="button"
-              className="btn btn-sm btn-secondary"
-              onClick={onLogout}
-            >
+          <div className="ops-side-foot">
+            <span className="truncate">{accountLabel(user.name, user.email)}</span>
+            <button type="button" onClick={onLogout}>
               Log out
             </button>
           </div>
@@ -249,47 +196,21 @@ export default function OpsLayout() {
 
 function SidebarLink({ item, onClick }: { item: NavItem; onClick: () => void }) {
   return (
-    <li>
-      <NavLink
-        to={item.to}
-        end={item.end}
-        className={({ isActive }) =>
-          isActive
-            ? 'bg-base-100 text-primary font-semibold shadow'
-            : 'text-neutral-content/80 hover:bg-neutral-content/10 hover:text-neutral-content'
-        }
-        onClick={onClick}
-      >
-        <Icon name={item.icon} size="sm" />
-        {item.label}
-      </NavLink>
-    </li>
+    <NavLink to={item.to} end={item.end} onClick={onClick}>
+      <Icon name={item.icon} size="sm" />
+      {item.label}
+    </NavLink>
   )
 }
 
-function OpsBrand() {
-  const site = getSiteInfo()
-  const logoUrl = getLogoUrl('dark')
+function OpsLogo() {
   return (
-    <Link
-      to={ROUTES.ops}
-      data-ops-brand
-      className="btn btn-ghost h-12 min-h-12 justify-start gap-2 px-2 text-neutral-content!"
-    >
-      <img
-        src={logoUrl}
-        alt={site.name}
-        className="h-9 w-auto sm:h-10"
-        width={160}
-        height={40}
-      />
-    </Link>
+    <img src={getLogoUrl('dark')} alt={getSiteInfo().name} width={512} height={495} />
   )
 }
 
-function OpsAccount({ name, email }: { name: string; email: string }) {
-  const site = getSiteInfo()
-  const accountLabel =
-    name.trim().toLowerCase() === site.name.trim().toLowerCase() ? email : name
-  return <p className="truncate text-xs text-neutral-content/80">{accountLabel}</p>
+/** The office account is named after the business: its email says more. */
+function accountLabel(name: string, email: string) {
+  const isOffice = name.trim().toLowerCase() === getSiteInfo().name.trim().toLowerCase()
+  return isOffice ? email : name
 }

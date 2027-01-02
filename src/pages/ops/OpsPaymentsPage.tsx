@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { fetchEvents } from '@/lib/ops/api'
 import { formatEventDate, formatMoney } from '@/lib/ops/format'
 import type { OpsEventSummary } from '@/lib/ops/types'
+import { KindTile } from '@/components/ops/KindTile'
 import { ROUTES } from '@/constants/routes'
 
 type PayTab = 'screenshot' | 'advance' | 'final'
@@ -33,7 +34,9 @@ export default function OpsPaymentsPage() {
     () => ({
       screenshot: events.filter((e) => !e.has_screenshot),
       advance: events.filter((e) => !e.advance_payment_completed),
-      final: events.filter((e) => e.advance_payment_completed && !e.full_payment_completed),
+      final: events.filter(
+        (e) => e.advance_payment_completed && !e.full_payment_completed,
+      ),
     }),
     [events],
   )
@@ -43,7 +46,7 @@ export default function OpsPaymentsPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="font-heading text-2xl font-semibold">Payments</h1>
-      <div role="tablist" className="tabs tabs-box">
+      <div role="tablist" className="tabs tabs-box self-start">
         <button
           type="button"
           role="tab"
@@ -83,7 +86,7 @@ export default function OpsPaymentsPage() {
           <span>Nothing in this list.</span>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="ops-sheet">
           <table className="table">
             <thead>
               <tr>
@@ -95,11 +98,17 @@ export default function OpsPaymentsPage() {
             </thead>
             <tbody>
               {rows.map((event) => (
-                <tr key={String(event.id)} className={event.event_category === 'corporate' ? 'bg-info/15' : 'bg-secondary/15'}>
+                <tr key={String(event.id)}>
                   <td>
-                    <Link className="link link-hover font-medium" to={`${ROUTES.opsEvents}/${event.id}`}>
-                      {event.display_name}
-                    </Link>
+                    <span className="flex items-center gap-2.5">
+                      <KindTile category={event.event_category} />
+                      <Link
+                        className="link link-hover font-medium"
+                        to={`${ROUTES.opsEvents}/${event.id}`}
+                      >
+                        {event.display_name}
+                      </Link>
+                    </span>
                   </td>
                   <td>{formatEventDate(event.event_date)}</td>
                   <td>{formatMoney(event.advance_amount)}</td>

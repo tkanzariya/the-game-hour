@@ -5,9 +5,7 @@ import {
   QualificationField,
   TextField,
 } from '@/components/booking'
-import { Button } from '@/components/Button'
-import { PageHero } from '@/components/PageHero'
-import { Section } from '@/components/Section'
+import { PageTop, SiteButton } from '@/components/site'
 import { Seo } from '@/components/Seo'
 import content from '@/data/content/coach-registration.json'
 import { ROUTES } from '@/constants/routes'
@@ -19,6 +17,7 @@ import {
   type CoachRegistration,
 } from '@/lib/coach'
 import { getContactInfo } from '@/lib/content/company'
+import { trackEvent } from '@/lib/analytics/google'
 import { SITE } from '@/utils/constants'
 import { buildSeo } from '@/utils/seo'
 
@@ -85,6 +84,7 @@ export default function CoachRegistrationPage() {
       setFormError(result.error)
       return
     }
+    trackEvent('coach_registration')
     setDone(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -92,31 +92,23 @@ export default function CoachRegistrationPage() {
   return (
     <>
       <Seo {...seo} />
-      <PageHero
+      <PageTop
+        compact
         title={done ? content.success.title : content.title}
-        subtitle={done ? undefined : content.intro}
-        badge={content.eyebrow}
-        containerWidth="wide"
+        text={done ? undefined : content.intro}
       />
 
-      <Section tone="default" padding="sm" profile="marketing">
+      <section className="g-wrap py-12 md:py-16">
         <div className="mx-auto w-full max-w-3xl min-w-0 pb-8">
           {done ? (
             <div className="card card-border bg-base-100" role="status">
               <div className="card-body items-start gap-4">
                 <p className="text-base leading-relaxed">{content.success.text}</p>
                 <div className="flex flex-wrap gap-3">
-                  <Button variant="primary" href={ROUTES.home}>
-                    Back to home
-                  </Button>
-                  <a
-                    className="btn h-11"
-                    href={contact.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <SiteButton href={ROUTES.home}>Back to home</SiteButton>
+                  <SiteButton href={contact.whatsappUrl} outline>
                     WhatsApp us
-                  </a>
+                  </SiteButton>
                 </div>
               </div>
             </div>
@@ -316,7 +308,7 @@ export default function CoachRegistrationPage() {
             </form>
           )}
         </div>
-      </Section>
+      </section>
     </>
   )
 }

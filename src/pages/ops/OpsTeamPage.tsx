@@ -296,7 +296,6 @@ export default function OpsTeamPage() {
           }}
         />
       ) : null}
-
     </div>
   )
 }
@@ -304,9 +303,7 @@ export default function OpsTeamPage() {
 function Detail({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="flex flex-col">
-      <dt className="text-base-content/60 text-xs font-semibold tracking-wide uppercase">
-        {label}
-      </dt>
+      <dt className="text-base-content/60 text-xs font-semibold">{label}</dt>
       <dd className="break-words">{value || '—'}</dd>
     </div>
   )

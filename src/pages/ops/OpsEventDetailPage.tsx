@@ -114,7 +114,10 @@ export default function OpsEventDetailPage() {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
-        <span className="loading loading-spinner loading-lg" aria-label="Loading event" />
+        <span
+          className="loading loading-spinner loading-lg"
+          aria-label="Loading event"
+        />
       </div>
     )
   }
@@ -165,7 +168,9 @@ export default function OpsEventDetailPage() {
                 <Icon name="clipboard-list" size="sm" className="size-3.5" />
                 {invoice.invoice_number}
                 {' · '}
-                {invoice.last_sent ? CHANNEL_LABEL[invoice.last_sent.channel] : 'Not sent'}
+                {invoice.last_sent
+                  ? CHANNEL_LABEL[invoice.last_sent.channel]
+                  : 'Not sent'}
               </Link>
             ) : invoice === null && event.event_status !== 'cancelled' ? (
               <span className="badge badge-ghost">No invoice yet</span>
@@ -181,7 +186,9 @@ export default function OpsEventDetailPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!editing && event.calendar_sync_available && event.event_status !== 'cancelled' ? (
+          {!editing &&
+          event.calendar_sync_available &&
+          event.event_status !== 'cancelled' ? (
             <button
               type="button"
               className="btn gap-2"
@@ -324,9 +331,9 @@ function DeleteEventDialog({
         </h3>
         <div role="alert" className="alert alert-warning mt-4">
           <span>
-            This permanently removes {event.display_name} ({formatEventDate(event.event_date)}).
-            Game and coach assignments and the payment screenshot are removed. This cannot be
-            undone.
+            This permanently removes {event.display_name} (
+            {formatEventDate(event.event_date)}). Game and coach assignments and the
+            payment screenshot are removed. This cannot be undone.
           </span>
         </div>
         <fieldset className="fieldset mt-4 p-0">
@@ -364,7 +371,11 @@ function DeleteEventDialog({
             disabled={!canDelete || deleting}
             onClick={() => void onConfirm()}
           >
-            {deleting ? <span className="loading loading-spinner" /> : <Icon name="trash" size="sm" />}
+            {deleting ? (
+              <span className="loading loading-spinner" />
+            ) : (
+              <Icon name="trash" size="sm" />
+            )}
             Delete event
           </button>
         </div>
@@ -411,7 +422,13 @@ function EventReadView({ event }: { event: OpsEventDetail }) {
           <Definition label="Venue" value={event.venue_name || '—'} />
           <Definition
             label="Venue type"
-            value={event.venue_type === 'outdoor' ? 'Outdoor' : event.venue_type === 'indoor' ? 'Indoor' : '—'}
+            value={
+              event.venue_type === 'outdoor'
+                ? 'Outdoor'
+                : event.venue_type === 'indoor'
+                  ? 'Indoor'
+                  : '—'
+            }
           />
           {event.special_requirements ? (
             <Definition label="Notes" value={event.special_requirements} />
@@ -478,9 +495,7 @@ function EventReadView({ event }: { event: OpsEventDetail }) {
 function Definition({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-base-200 border-b py-2.5 last:border-b-0">
-      <dt className="text-xs font-semibold tracking-wide text-base-content/50 uppercase">
-        {label}
-      </dt>
+      <dt className="text-xs font-semibold text-base-content/60">{label}</dt>
       <dd className="mt-1 text-base font-medium text-base-content">{value || '—'}</dd>
     </div>
   )
@@ -502,9 +517,7 @@ function PaymentScreenshot({ url }: { url: string | null }) {
 
   return (
     <div className="mt-4 space-y-3">
-      <p className="text-xs font-semibold tracking-wide text-base-content/50 uppercase">
-        Payment screenshot
-      </p>
+      <p className="text-xs font-semibold text-base-content/60">Payment screenshot</p>
       <figure className="bg-base-200 h-48 w-32 overflow-hidden rounded-box border-base-300 border">
         <img
           src={url}
@@ -585,7 +598,8 @@ function EventEditForm({
       venue_name: venueName,
       event_date: eventDate,
       event_time: eventTime,
-      venue_type: venueType === 'outdoor' || venueType === 'indoor' ? venueType : undefined,
+      venue_type:
+        venueType === 'outdoor' || venueType === 'indoor' ? venueType : undefined,
       participant_count: Number(participants) || 1,
       event_type: eventType || null,
       age_group: ageGroup || null,
@@ -636,7 +650,9 @@ function EventEditForm({
                 { value: 'completed', label: 'Completed' },
               ]}
               value={status}
-              onChange={(e) => setStatus(e.target.value as OpsEventDetail['event_status'])}
+              onChange={(e) =>
+                setStatus(e.target.value as OpsEventDetail['event_status'])
+              }
             />
             <label className="flex cursor-pointer items-center gap-3 self-end pb-2 text-sm">
               <input
@@ -665,9 +681,7 @@ function EventEditForm({
               inputMode="numeric"
               placeholder={content.placeholders.participants}
               value={participants}
-              onChange={(e) =>
-                setParticipants(e.target.value.replace(/\D/g, ''))
-              }
+              onChange={(e) => setParticipants(e.target.value.replace(/\D/g, ''))}
             />
 
             {event.event_category === 'social' ? (

@@ -1,6 +1,9 @@
 import { Seo } from '@/components/Seo'
+import { useSiteData } from '@/hooks/useSiteData'
 import {
+  HomeBlocksScene,
   HomeEventCategories,
+  HomeFaq,
   HomeFinalCta,
   HomeGalleryMoments,
   HomeHero,
@@ -21,17 +24,20 @@ const homeSeo = buildSeo({
 })
 
 export default function HomePage() {
+  useSiteData()
   return (
     <>
       <Seo {...homeSeo} />
 
       <HomeHero />
+      <HomeTrustedStats />
+      <HomeBlocksScene />
       <HomeEventCategories />
       <HomeWhyUs />
-      <HomeTrustedStats />
       <HomeGalleryMoments />
       <HomeTestimonials />
       <HomeHowItWorks />
+      <HomeFaq />
       <HomeFinalCta />
     </>
   )

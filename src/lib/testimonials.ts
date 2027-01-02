@@ -1,7 +1,6 @@
 export {
-  getTestimonialsMeta,
+  getGoogleReviews,
   getTestimonialsSection,
-  getServiceTestimonialsSubtitle,
   getAllTestimonials,
   getHomeTestimonials,
   getTestimonialsByService,

@@ -58,51 +58,48 @@
       "id": "birthday",
       "slug": "birthday-games",
       "legacyPath": "/birthday-games.html",
-      "name": "Birthday Games",
-      "shortDescription": "Make birthdays extra special with age-appropriate and exciting games that keep everyone entertained.",
+      "name": "Birthdays",
+      "shortDescription": "Games for every guest at the party, toddlers to grandparents.",
       "hero": {
-        "headline": "Birthday Games",
-        "subheadline": "Make every birthday unforgettable with our exciting and age-appropriate game experiences!",
-        "eyebrow": "Birthday celebrations · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "warm"
+        "headline": "Birthday games",
+        "subheadline": "Every age plays, not just the loudest cousin."
       },
       "intro": {
-        "headline": "Celebrate with Unforgettable Fun!",
+        "headline": "A party that runs itself.",
         "paragraphs": [
-          "At The Game Hour, we believe birthdays should be filled with laughter, joy, and memorable moments. Our specially curated birthday game packages are designed to entertain kids and adults alike, ensuring everyone has a fantastic time without the stress of planning activities.",
-          "From high-energy challenges to creative group games, we tailor the experience to suit the age group and theme of your party, making it truly unique."
+          "Tell us who is turning what age, and who is coming. We put together rounds that suit them: short team games for little ones, proper contests for teens, and a few that get the parents out of their chairs.",
+          "Our host runs it from the first game to the last, so you can watch, join in or cut the cake."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Age-Appropriate Games",
-          "description": "Fun for toddlers, teens, and adults, ensuring everyone has a blast.",
+          "title": "The right game for the age",
+          "description": "Separate rounds for toddlers, teens and adults, or one line-up everyone can play together.",
           "icon": "child"
         },
         {
-          "title": "Themed Party Integration",
-          "description": "Games designed to perfectly match your party's unique theme and vision.",
+          "title": "Matches your theme",
+          "description": "Superheroes, sports or a favourite film. Tell us the theme and we fit the games to it.",
           "icon": "palette"
         },
         {
-          "title": "Interactive Fun",
-          "description": "Engaging activities that get everyone involved, laughing, and connecting.",
+          "title": "Nobody left at the side",
+          "description": "Team games mean the shy ones are playing before they have time to worry about it.",
           "icon": "users"
         },
         {
-          "title": "Professional Game Facilitators",
-          "description": "Our expert team ensures smooth gameplay and maximum enjoyment for all.",
+          "title": "A host for the whole party",
+          "description": "They explain the rules, keep score and keep things moving.",
           "icon": "user-tie"
         },
         {
-          "title": "Hassle-Free Setup & Pack-up",
-          "description": "We handle all the logistics, so you can relax and enjoy your celebration.",
+          "title": "We set up and pack up",
+          "description": "We bring the equipment and take it away again. You handle the cake.",
           "icon": "box-open"
         },
         {
-          "title": "Customizable Packages",
-          "description": "Tailored game selections and experiences to fit your specific needs and budget.",
+          "title": "Priced to your party",
+          "description": "Share the headcount and budget, and we shape the package around both.",
           "icon": "trophy"
         }
       ],
@@ -120,71 +117,73 @@
           "/images/1. Birthday Photos/birtday_photo_4.jpg"
         ]
       },
-      "testimonial": {
-        "quote": "The Game Hour truly delivered! Our son's 10th birthday was the best one yet. The facilitators were amazing, and the games kept all the kids engaged and happy. Highly recommend for any birthday party!",
-        "attribution": "Mrs. Sharma, Happy Parent"
-      },
       "cta": {
-        "headline": "Ready to plan a birthday bash they'll never forget?",
-        "label": "Book Your Birthday Games Now!",
+        "headline": "Whose birthday is next?",
+        "label": "Book birthday games",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
       "eventTypes": [
-        "Kids birthday",
-        "Teen birthday",
-        "Adult birthday",
+        "Kids birthdays",
+        "Teen birthdays",
+        "Adult birthdays",
         "Themed parties"
-      ]
+      ],
+      "tile": {
+        "word": "KIDS",
+        "color": "pink"
+      },
+      "practical": {
+        "headline": "Birthday party games in Ahmedabad and across Gujarat.",
+        "where": "At your venue: a living room, a banquet hall, a garden or the society clubhouse."
+      },
+      "related": ["social-gathering-games", "bollywood-games", "traditional-games"]
     },
     {
       "id": "corporate",
       "slug": "corporate-games",
       "legacyPath": "/corporate-games.html",
-      "name": "Corporate Games",
-      "shortDescription": "Boost team morale and foster collaboration with fun, engaging, and unique corporate team-building games.",
+      "name": "Corporate games",
+      "shortDescription": "Team games for offsites, annual days and office parties.",
       "hero": {
-        "headline": "Corporate Games",
-        "subheadline": "Boost morale, foster collaboration, and ignite team spirit with our professional corporate game packages.",
-        "eyebrow": "Corporate team building · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "cool"
+        "headline": "Corporate games",
+        "subheadline": "The whole floor plays, and ends up cheering."
       },
       "intro": {
-        "headline": "Build Stronger Teams with Play!",
+        "headline": "Teams that play together.",
         "paragraphs": [
-          "In the modern workplace, team cohesion is critical. Our corporate games are designed not just for fun, but as strategic tools to enhance communication, problem-solving, and employee engagement in a relaxed environment.",
-          "We offer customizable activities perfect for conferences, employee parties, wellness programs, and team-specific development goals."
+          "People who share an office do not always share a conversation. Put them on the same side of a game and that changes in one round.",
+          "We run games for offsites, annual days, conferences and wellness weeks. You tell us what the day is for, and we pick games that fit it."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Enhanced Collaboration",
-          "description": "Games designed to break down silos and strengthen team bonds through shared experiences.",
+          "title": "Mixed teams, on purpose",
+          "description": "Sales, finance and the interns end up on the same side, with a reason to talk.",
           "icon": "handshake"
         },
         {
-          "title": "Strategic Problem Solving",
-          "description": "Challenges that require logical thinking and unified team strategy to overcome.",
+          "title": "Games that need a plan",
+          "description": "Some rounds reward speed. Others only work if the team stops and thinks together.",
           "icon": "brain"
         },
         {
-          "title": "Improved Communication",
-          "description": "Activities that necessitate clear, concise, and effective communication among team members.",
+          "title": "Everyone has to speak up",
+          "description": "Rounds where the team wins only if people listen to each other.",
           "icon": "comments"
         },
         {
-          "title": "Expert Facilitation",
-          "description": "Our professional hosts manage all logistics and ensure every activity aligns with your corporate goals.",
+          "title": "Hosts who keep time",
+          "description": "We fit your schedule, run every round and finish when you need us to.",
           "icon": "user-tie"
         },
         {
-          "title": "Boosted Morale & Recognition",
-          "description": "Inject energy and fun into your workplace, leading to reduced stress and higher employee satisfaction.",
+          "title": "HR gets to play too",
+          "description": "We handle setup, hosting and pack-up, so the organisers are not stuck organising.",
           "icon": "award"
         },
         {
-          "title": "Full Logistical Support",
-          "description": "From setup to wrap-up, we handle everything, allowing HR and management to fully participate.",
+          "title": "A real break from work",
+          "description": "A couple of hours of laughing at each other does a lot for a Monday.",
           "icon": "cogs"
         }
       ],
@@ -202,71 +201,73 @@
           "/images/2. Coporate Photos/corporate-activities-photo-4.png"
         ]
       },
-      "testimonial": {
-        "quote": "The Game Hour delivered a fantastic team-building session for our annual summit. The blend of fun and subtle strategic challenge was exactly what we needed to re-energize the team. Highly professional and worth every rupee!",
-        "attribution": "Mr. Patel, HR Manager, TechSolutions Pvt. Ltd."
-      },
       "cta": {
-        "headline": "Ready to invest in your team's success and happiness?",
-        "label": "Request a Corporate Games Proposal",
+        "headline": "When is your next team day?",
+        "label": "Book corporate games",
         "href": "https://the-game-hour.bubbleapps.io/version-test/corporate_booking"
       },
       "eventTypes": [
         "Team building",
-        "Annual summit",
-        "Employee parties",
-        "Wellness programs"
-      ]
+        "Annual days",
+        "Office parties",
+        "Wellness programmes"
+      ],
+      "tile": {
+        "word": "TEAM",
+        "color": "blue"
+      },
+      "practical": {
+        "headline": "Team building games in Ahmedabad and across Gujarat.",
+        "where": "At your office, hotel, resort or offsite venue."
+      },
+      "related": ["bollywood-games", "traditional-games", "school-and-collage-event"]
     },
     {
       "id": "social-gathering",
       "slug": "social-gathering-games",
       "legacyPath": "/social-gathering-games.html",
-      "name": "Social Gathering Games",
-      "shortDescription": "Transform any get-together into a memorable party with icebreakers and interactive group activities.",
+      "name": "Get-togethers",
+      "shortDescription": "Easy group games for reunions, housewarmings and friends.",
       "hero": {
-        "headline": "Social Gatherings Games",
-        "subheadline": "Turn any get-together into an instant party with interactive games designed for fun and connection!",
-        "eyebrow": "Social gatherings · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "celebration"
+        "headline": "Get-together games",
+        "subheadline": "Phones down, everybody in."
       },
       "intro": {
-        "headline": "Make Your Event Social and Engaging!",
+        "headline": "No awkward first hour.",
         "paragraphs": [
-          "Whether it's a family reunion, a housewarming, a neighbourhood event, or just a group of friends, games are the perfect icebreaker and entertainment solution. We specialize in curating low-stress, high-fun activities that get guests off their phones and into the moment.",
-          "Forget the awkward lulls, our hosts bring a dynamic energy and a customized playlist of games that ensure continuous laughter and meaningful interactions for guests of all ages."
+          "Family reunions, housewarmings, a street full of neighbours or a group of old friends. The first game gets people talking, and it gets louder from there.",
+          "Our host brings a list of games and changes it as the group warms up."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Instant Icebreakers",
-          "description": "Fun, quick activities designed to make strangers feel comfortable and start conversations easily.",
+          "title": "Quick games to start",
+          "description": "Short rounds that get people who have just met onto the same team.",
           "icon": "people-arrows"
         },
         {
-          "title": "Pure, Unadulterated Fun",
-          "description": "A mix of nostalgic, classic, and high-energy games guaranteed to bring out the laughter in everyone.",
+          "title": "Old favourites",
+          "description": "Games people remember from school, plus a few they have not seen before.",
           "icon": "laugh"
         },
         {
-          "title": "Connecting Generations",
-          "description": "Games that bridge age gaps, allowing grandparents, parents, and children to play together.",
+          "title": "Three generations, one team",
+          "description": "Grandparents, parents and children play together, not in separate corners.",
           "icon": "heart"
         },
         {
-          "title": "Professional Hosts",
-          "description": "Our friendly facilitators manage the flow, energy, and scoring, so you can relax and enjoy your guests.",
+          "title": "A friendly host",
+          "description": "They run the games and keep the score, so you can sit with your guests.",
           "icon": "microphone"
         },
         {
-          "title": "Flexible Venues",
-          "description": "We adapt our setups to any space, from private residences and small halls to outdoor community areas.",
+          "title": "Fits your space",
+          "description": "A living room, a small hall, a terrace or the common plot.",
           "icon": "home"
         },
         {
-          "title": "Zero Host Stress",
-          "description": "We handle all planning, setup, and cleanup, letting you focus on hosting and mingling.",
+          "title": "Nothing for you to do",
+          "description": "We plan it, set it up and clear it away.",
           "icon": "list-check"
         }
       ],
@@ -284,71 +285,73 @@
           "/images/3. Social Gathering Photos/social-gathering-activities-photo-4.png"
         ]
       },
-      "testimonial": {
-        "quote": "We hired The Game Hour for our family reunion, and it was a huge success! The facilitators were fantastic at including all ages, and the games kept everyone entertained for hours. It was so much easier than trying to plan activities ourselves.",
-        "attribution": "The Shah Family, Reunion Host"
-      },
       "cta": {
-        "headline": "Ready to upgrade your next party from awkward to awesome?",
-        "label": "Plan Your Social Event Games!",
+        "headline": "Who are you getting together?",
+        "label": "Book get-together games",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
       "eventTypes": [
-        "Family reunion",
-        "Housewarming",
+        "Family reunions",
+        "Housewarmings",
         "Neighbourhood events",
-        "Friends get-together"
-      ]
+        "Friends"
+      ],
+      "tile": {
+        "word": "GANG",
+        "color": "purple"
+      },
+      "practical": {
+        "headline": "Get-together games in Ahmedabad and across Gujarat.",
+        "where": "At your venue: a living room, a terrace, a small hall or the common plot."
+      },
+      "related": ["wedding-or-haldi-games", "birthday-games", "bollywood-games"]
     },
     {
       "id": "game-festival",
       "slug": "game-festival",
       "legacyPath": "/game-festival.html",
-      "name": "Game Festivals",
-      "shortDescription": "Bring the ultimate gaming experience to your community or society festival with our diverse setups.",
+      "name": "Society festivals",
+      "shortDescription": "Game zones and contests for a whole society or community.",
       "hero": {
-        "headline": "Society & Community Game Festivals",
-        "subheadline": "Transform your society gathering, complex party, or community event into an epic, all-ages Game Festival!",
-        "eyebrow": "Community festivals · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "community"
+        "headline": "Society game festivals",
+        "subheadline": "Neighbours off their balconies and into a sack race."
       },
       "intro": {
-        "headline": "The Ultimate Community Bonding Experience!",
+        "headline": "A fair made of games.",
         "paragraphs": [
-          "Hosting a large event for an entire apartment complex, a residential society, or a massive group? You need entertainment that is high-capacity, inclusive, and fun for everyone from toddlers to seniors. Our Game Festivals are custom-designed to utilize large open spaces and cater to hundreds of attendees simultaneously.",
-          "We provide multiple game zones, continuous engagement, professional festival coordination, and a massive selection of high-energy, classic, and collaborative games to ensure your event is the talk of the town."
+          "For a full society, an apartment complex or any big crowd. We set up several game zones so hundreds of people can play at the same time, from toddlers to seniors.",
+          "Our team runs every zone, looks after the crowd and keeps the prizes coming."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Massive Capacity Management",
-          "description": "Our infrastructure and game selection can engage hundreds of people concurrently, eliminating long queues and boredom.",
+          "title": "Built for hundreds",
+          "description": "Enough games running together that people play, not queue.",
           "icon": "users-cog"
         },
         {
-          "title": "Multi-Zone Game Planning",
-          "description": "Dedicated zones (Kids' Corner, Nostalgia Hub, Team Challenge Area) to suit all demographics and interests.",
+          "title": "A zone for everyone",
+          "description": "A kids corner, old-school games and team contests, each with its own space.",
           "icon": "sitemap"
         },
         {
-          "title": "Safety & Supervision",
-          "description": "Trained facilitators ensure safe play, manage crowds, and maintain the flow of every activity across all zones.",
+          "title": "Trained staff at every zone",
+          "description": "They explain the games, watch the little ones and keep the crowd moving.",
           "icon": "shield"
         },
         {
-          "title": "High-Energy Hosting",
-          "description": "Energetic emcees keep the crowd excited and run live activities, announcements, and prize distributions.",
+          "title": "A host on the mic",
+          "description": "Live games, announcements and prize-giving through the day.",
           "icon": "bullhorn"
         },
         {
-          "title": "Complete Event Logistics",
-          "description": "We manage all equipment, setup, breakdown, and game material organization, stress-free for the organizing committee.",
+          "title": "We bring all of it",
+          "description": "Equipment, setup, materials and pack-down. The committee gets the day off.",
           "icon": "people-carry"
         },
         {
-          "title": "Tournament Structures",
-          "description": "Optional structured competitions, leaderboards, and grand prize ceremonies to drive participation and excitement.",
+          "title": "Add a tournament",
+          "description": "Knockout rounds, a leaderboard and a final, if your society likes to compete.",
           "icon": "trophy"
         }
       ],
@@ -366,71 +369,73 @@
           "/images/4. Game Festival Photos/game-festival-activities-photo-4.png"
         ]
       },
-      "testimonial": {
-        "quote": "For our annual complex day, The Game Hour was a game-changer! Their festival setup handled over 400 residents effortlessly. The variety meant every age group was catered to, and the energy of the hosts was phenomenal. We're booking them again next year!",
-        "attribution": "Mr. Dave, Secretary, Green Acres Society"
-      },
       "cta": {
-        "headline": "Ready to host a legendary Game Festival for your community?",
-        "label": "Plan Your Society Festival Now!",
+        "headline": "When does your society celebrate?",
+        "label": "Book a game festival",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
       "eventTypes": [
-        "Society annual day",
-        "Apartment complex events",
+        "Society annual days",
+        "Apartment events",
         "Community festivals",
         "Large outdoor gatherings"
-      ]
+      ],
+      "tile": {
+        "word": "FEST",
+        "color": "red"
+      },
+      "practical": {
+        "headline": "Society festival games in Ahmedabad and across Gujarat.",
+        "where": "On your society lawn, common plot, clubhouse or open ground."
+      },
+      "related": ["traditional-games", "school-and-collage-event", "birthday-games"]
     },
     {
       "id": "school-college",
       "slug": "school-and-collage-event",
       "legacyPath": "/school-and-collage-event.html",
-      "name": "School/College Events",
-      "shortDescription": "Energetic and fun games perfect for school and college fests, freshers' parties, and farewells.",
+      "name": "Schools and colleges",
+      "shortDescription": "Sports days, fests, freshers and farewells.",
       "hero": {
-        "headline": "School & College Sports Events",
-        "subheadline": "Professional, high-volume event management and facilitation for your next successful Sports Day or competitive College Fest.",
-        "eyebrow": "School & college events · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "cool"
+        "headline": "School and college events",
+        "subheadline": "Sports days and fests that run on time."
       },
       "intro": {
-        "headline": "Seamlessly Organized Sports Competitions",
+        "headline": "Every student gets a turn.",
         "paragraphs": [
-          "Organizing large-scale sports events for schools and colleges requires precise planning, safety management, and efficient scheduling. We partner with educational institutions to handle the complexity, allowing faculty to focus on mentorship while we ensure a memorable, disciplined, and fair competition.",
-          "From track-and-field coordination to engaging inter-class game tournaments, our team provides certified referees, state-of-the-art equipment, and meticulous oversight to deliver a flawless event experience."
+          "A sports day has a hundred moving parts. We plan the schedule, run the races and games, and keep the score, so teachers can cheer for their students.",
+          "For fests, freshers and farewells we bring the same order with a lot more noise."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Detailed Scheduling & Flow",
-          "description": "Meticulous planning to ensure all events run on time, managing student participation and field rotation efficiently.",
+          "title": "A schedule that holds",
+          "description": "Events, batches and ground rotation planned before the day, then kept to.",
           "icon": "calendar-check"
         },
         {
-          "title": "Fair Play & Officiating",
-          "description": "Experienced referees and judges to ensure unbiased scoring and adherence to competition rules and regulations.",
+          "title": "Fair results",
+          "description": "Referees and judges for the contests, and the same rules for everyone.",
           "icon": "flag-checkered"
         },
         {
-          "title": "Safety & Risk Management",
-          "description": "Prioritizing student safety with designated first-aid protocols, clear boundaries, and secure equipment usage.",
+          "title": "Safety first",
+          "description": "Marked boundaries, checked equipment and a first-aid plan.",
           "icon": "medkit"
         },
         {
-          "title": "Scoring & Reporting",
-          "description": "Real-time score tracking, leaderboard management, and quick tabulation for accurate results and award ceremonies.",
+          "title": "Scores as they happen",
+          "description": "Live scoring and a leaderboard, so results are ready for the prize-giving.",
           "icon": "chart-bar"
         },
         {
-          "title": "Customizable Ceremonies",
-          "description": "Professional coordination of opening and closing ceremonies, including awards, announcements, and guest integration.",
+          "title": "Opening to closing",
+          "description": "We can also run the ceremonies, announcements and awards.",
           "icon": "trophy"
         },
         {
-          "title": "Inclusive Participation Games",
-          "description": "Fun, non-competitive games ensuring every student, regardless of skill level, gets a chance to participate and enjoy the day.",
+          "title": "Not only for athletes",
+          "description": "Fun rounds with no ranking, so every student takes part in something.",
           "icon": "running"
         }
       ],
@@ -448,71 +453,68 @@
           "/images/5. SchoolCollege Event Photos/game-festival-activities-title-4.jpg"
         ]
       },
-      "testimonial": {
-        "quote": "The organization for our annual sports day was impeccable this year. The Game Hour team handled everything from the race organization to the prize distribution with military precision. It made the entire event smooth, professional, and highly enjoyable for our students and faculty.",
-        "attribution": "Professor Kulkarni, Dean of Student Affairs, GEC College"
-      },
       "cta": {
-        "headline": "Ready to host a flawless Sports Day or College Event?",
-        "label": "Organize Your Sports Event Today!",
+        "headline": "When is your sports day?",
+        "label": "Book a school event",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
-      "eventTypes": [
-        "Sports day",
-        "College fest",
-        "Freshers party",
-        "Farewell"
-      ]
+      "eventTypes": ["Sports days", "College fests", "Freshers parties", "Farewells"],
+      "tile": {
+        "word": "RACE",
+        "color": "teal"
+      },
+      "practical": {
+        "headline": "School and college events in Ahmedabad and across Gujarat.",
+        "where": "On your campus: the ground, the hall or the quadrangle."
+      },
+      "related": ["game-festival", "traditional-games", "corporate-games"]
     },
     {
       "id": "wedding-haldi",
       "slug": "wedding-or-haldi-games",
       "legacyPath": "/wedding-or-haldi-games.html",
-      "name": "Wedding/Haldi Activities",
-      "shortDescription": "Add a playful touch to your wedding or Haldi ceremony with custom games for family and friends.",
+      "name": "Weddings and haldi",
+      "shortDescription": "Games that get both families on the same side.",
       "hero": {
-        "headline": "Wedding & Haldi Event Games",
-        "subheadline": "Inject laughter, high energy, and unforgettable moments into your pre-wedding and wedding celebrations!",
-        "eyebrow": "Wedding entertainment · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "warm"
+        "headline": "Wedding and haldi games",
+        "subheadline": "Both families on the same side by round one."
       },
       "intro": {
-        "headline": "Making Memories Beyond the Mandap",
+        "headline": "Two families, one game.",
         "paragraphs": [
-          "Weddings are all about bonding two families, and there's no better way to do that than through friendly competition and shared laughter! We specialize in designing games and activities for pre-wedding functions like Haldi and Sangeet that perfectly blend tradition with high-spirited modern fun.",
-          "From testing the couple's chemistry with the hilarious Shoe Game to organizing a competitive Tug-of-War between the Ladkiwale and Ladkewale, our professional hosts ensure every guest feels included, entertained, and ready to celebrate."
+          "Half the guests have never met the other half. A tug of war between the bride’s side and the groom’s side fixes that quickly.",
+          "We host games at haldi, mehendi, sangeet and receptions, fitted around the rituals and the food."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Couple-Centric Fun",
-          "description": "Special games like the Shoe Game and Find the Ring focusing on the couple, generating laughs and 'awws'.",
+          "title": "Games about the couple",
+          "description": "The Shoe Game, Find the Ring and other ways to embarrass them kindly.",
           "icon": "ring"
         },
         {
-          "title": "Family Team Battles",
-          "description": "Organized competition (Tug-of-War, Antakshari) between the Bride's Side and Groom's Side.",
+          "title": "Bride’s side against groom’s side",
+          "description": "Tug of war and antakshari, with plenty of shouting.",
           "icon": "people-arrows"
         },
         {
-          "title": "Sangeet & Haldi Dance-Offs",
-          "description": "Lively, managed dance battles and musical games to keep the energy high during ritual breaks.",
+          "title": "Music and dance rounds",
+          "description": "To fill the gaps in the sangeet and haldi between rituals.",
           "icon": "music"
         },
         {
-          "title": "Dedicated Wedding Host",
-          "description": "A high-energy anchor who manages the timeline, cues, announcements, and crowd engagement seamlessly.",
+          "title": "A host who knows the running order",
+          "description": "They watch the timeline, make the announcements and bring in the crowd.",
           "icon": "user-tie"
         },
         {
-          "title": "Outdoor & Day Events",
-          "description": "Setup for large-scale lawn games (Giant Jenga, Croquet) perfect for Haldi and Mehendi daytime functions.",
+          "title": "Lawn games for the daytime",
+          "description": "Giant Jenga, croquet and more for haldi and mehendi.",
           "icon": "sun"
         },
         {
-          "title": "Prize & Prop Management",
-          "description": "We handle all necessary game props, customized signage, and prize distribution for a polished event.",
+          "title": "Props and prizes",
+          "description": "We bring what the games need and run the prize-giving.",
           "icon": "gifts"
         }
       ],
@@ -530,72 +532,68 @@
           "/images/6. Wedding-Haldi Event Photos/wedding-games-photo-4.JPG"
         ]
       },
-      "testimonial": {
-        "quote": "Hiring The Game Hour was the best decision for our Haldi and Sangeet. The host's energy was contagious! The Tug-of-War was fierce, and the 'Who Knows the Couple Best' quiz was hilarious. It brought both families together instantly. Five stars!",
-        "attribution": "Mr. & Mrs. Kapoor, Newlyweds"
-      },
       "cta": {
-        "headline": "Ready to add a spark of fun to your wedding celebrations?",
-        "label": "Book Your Wedding Games Host!",
+        "headline": "When is the big day?",
+        "label": "Book wedding games",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
-      "eventTypes": [
-        "Haldi",
-        "Sangeet",
-        "Wedding reception",
-        "Mehendi",
-        "Cocktail"
-      ]
+      "eventTypes": ["Haldi", "Mehendi", "Sangeet", "Receptions", "Cocktail evenings"],
+      "tile": {
+        "word": "WEDS",
+        "color": "gold"
+      },
+      "practical": {
+        "headline": "Haldi and wedding games in Ahmedabad and across Gujarat.",
+        "where": "At your venue: the lawn, the banquet hall or the family home."
+      },
+      "related": ["bollywood-games", "social-gathering-games", "traditional-games"]
     },
     {
       "id": "traditional",
       "slug": "traditional-games",
       "legacyPath": "/traditional-games.html",
-      "name": "Traditional Games",
-      "shortDescription": "Relive the simple joy of classics! We bring back nostalgic, old-school games like Sack Races and Musical Chairs for pure, clean fun.",
+      "name": "Traditional games",
+      "shortDescription": "Sack races, hopscotch, board games and the rest of childhood.",
       "hero": {
-        "headline": "The Classic Traditional Games Festival",
-        "subheadline": "Relive your childhood and introduce the next generation to the joy of simple, nostalgic, old-school fun!",
-        "eyebrow": "Traditional games · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "heritage"
+        "headline": "Traditional games",
+        "subheadline": "The games your parents still talk about."
       },
       "intro": {
-        "headline": "A Blast from the Past: Simple Fun, Big Laughter",
+        "headline": "Played long before phones.",
         "paragraphs": [
-          "In a world of screens and complicated setups, our Traditional Games service brings things back to basics. We curate and facilitate a collection of beloved, classic games that require minimal equipment but generate maximum joy.",
-          "We feature classic competitive races, large-scale strategy boards, and engaging group activities designed to be familiar to the older generation and exciting for the new one."
+          "Sack races, hopscotch, musical chairs and the big board games our grandparents played on the floor. They need very little equipment and no explaining.",
+          "Older guests already know how to win. Younger ones find out the hard way."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Pure Nostalgia",
-          "description": "Instantly connect elders and adults with fond memories of their own childhood fun and games.",
+          "title": "Grandparents have the edge",
+          "description": "For once, the elders are teaching and the children are catching up.",
           "icon": "hand-holding-heart"
         },
         {
-          "title": "Zero Learning Curve",
-          "description": "Games are simple and intuitive, meaning anyone can jump in and play instantly, regardless of age or skill.",
+          "title": "Learn it in a minute",
+          "description": "Simple rules, so anyone can walk up and join.",
           "icon": "puzzle-piece"
         },
         {
-          "title": "Mass Participation",
-          "description": "Many traditional games are perfect for large, casual groups, keeping engagement high across the entire venue.",
+          "title": "Good for a big crowd",
+          "description": "Many of these games take large groups, with players coming and going.",
           "icon": "users"
         },
         {
-          "title": "Cross-Generational Bonding",
-          "description": "A fun way for families to play together, with kids learning the simple, physical joy of classic games.",
+          "title": "Parents against children",
+          "description": "A fair contest, and often a close one.",
           "icon": "child"
         },
         {
-          "title": "All Equipment Included",
-          "description": "We supply oversized props and materials for all games, ensuring a vibrant and photogenic setup.",
+          "title": "Oversized boards and props",
+          "description": "We bring everything, and it looks good in the photos too.",
           "icon": "box-open"
         },
         {
-          "title": "Flexible Setup",
-          "description": "Perfect for outdoor lawns, indoor halls, or community center spaces, requiring minimal technical requirements.",
+          "title": "Any flat space works",
+          "description": "A lawn, a hall or a community centre, with almost no technical setup.",
           "icon": "home"
         }
       ],
@@ -613,71 +611,73 @@
           "/images/7. Traditional Game Photos/traditional-games-photo-4.jpg"
         ]
       },
-      "testimonial": {
-        "quote": "For our annual gathering, we wanted something different. The traditional games were an absolute hit! My parents were laughing just as hard as the kids during the competitive races. The facilitators were fantastic at keeping the energy flowing and explaining the old rules perfectly.",
-        "attribution": "Ms. Chopra, Community Event Organizer"
-      },
       "cta": {
-        "headline": "Ready to take a trip down memory lane?",
-        "label": "Book Your Nostalgia Event!",
+        "headline": "Which game did you grow up with?",
+        "label": "Book traditional games",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
       "eventTypes": [
-        "Community day",
+        "Community days",
         "Themed parties",
         "Family gatherings",
         "Festival stalls"
-      ]
+      ],
+      "tile": {
+        "word": "DESI",
+        "color": "teal"
+      },
+      "practical": {
+        "headline": "Traditional Indian games in Ahmedabad and across Gujarat.",
+        "where": "On any flat space: a lawn, a hall or a community centre."
+      },
+      "related": ["game-festival", "wedding-or-haldi-games", "social-gathering-games"]
     },
     {
       "id": "bollywood",
       "slug": "bollywood-games",
       "legacyPath": "/bollywood-games.html",
-      "name": "Bollywood Games",
-      "shortDescription": "Lights, Camera, Action! Transform your party into a Bollywood extravaganza with cinematic trivia, music challenges, and dramatic fun.",
+      "name": "Bollywood games",
+      "shortDescription": "Film quizzes, music rounds and a little overacting.",
       "hero": {
-        "headline": "The Ultimate Bollywood Game Event",
-        "subheadline": "Bring the cinematic magic, drama, and energy of Bollywood to your next party or celebration!",
-        "eyebrow": "Bollywood-themed events · Gujarat",
-        "trustLine": "Screen-free fun · Professional facilitators · We come to your venue",
-        "accentTint": "cinema"
+        "headline": "Bollywood games",
+        "subheadline": "Dialogues, songs and a little overacting."
       },
       "intro": {
-        "headline": "Your Personal Bollywood Blockbuster Event",
+        "headline": "A game show about films.",
         "paragraphs": [
-          "Every Indian event needs a touch of filmi glamour and high-octane fun! Our Bollywood Game Events are fully customized, multimedia game shows designed to get everyone involved, from the casual viewer to the die-hard fan.",
-          "Our expertly crafted PowerPoint-based rounds, musical challenges, dramatic visual quizzes, and performance-based games are all seamlessly run by an engaging host."
+          "Everybody has one friend who knows every dialogue. This is the evening they have been waiting for.",
+          "Our host runs picture rounds, song rounds and acting challenges on your screen and speakers, pitched so that casual viewers can win too."
         ]
       },
       "sellingPoints": [
         {
-          "title": "Custom Cinematic Trivia",
-          "description": "Tailored quizzes covering classic dialogues, iconic scenes, celebrity gossip, and hidden movie details.",
+          "title": "A quiz made for your crowd",
+          "description": "Classic dialogues, famous scenes and details only real fans notice.",
           "icon": "film"
         },
         {
-          "title": "Filmi Music Challenges",
-          "description": "Fast-paced rounds dedicated to Bollywood songs, artists, and background scores that get feet tapping.",
+          "title": "Song rounds",
+          "description": "Name the film, finish the line or find the singer before the other team does.",
           "icon": "headphones"
         },
         {
-          "title": "Performance-Based Fun",
-          "description": "Team challenges involving acting, mimicry, and impromptu performances to bring out the inner actor in your guests.",
+          "title": "Act it out",
+          "description": "Mimicry, dumb charades and scenes nobody rehearsed.",
           "icon": "mask"
         },
         {
-          "title": "Multimedia Presentation Design",
-          "description": "Custom PPTs and visual aids compatible with your venue's existing A/V equipment.",
+          "title": "Works with your screen",
+          "description": "We bring the rounds ready to show on your venue’s screen and sound.",
           "icon": "tv"
         },
         {
-          "title": "High-Glamour Hosting",
-          "description": "Our anchor maintains a dramatic, humorous, and engaging atmosphere, treating every participant like a star.",
+          "title": "A host with some drama",
+          "description": "They keep the pace up and make every player feel like the lead.",
           "icon": "star"
         },
         {
-          "title": "Structured Scoring & Recognition",
-          "description": "Real-time score tracking and a fun final recognition segment to celebrate the ultimate Bollywood expert.",
+          "title": "Scores and a winner",
+          "description": "We keep score all evening and crown the biggest fan at the end.",
           "icon": "trophy"
         }
       ],
@@ -695,42 +695,44 @@
           "/images/8. Bollywood Game Photos/bollywood-games-photo-4.jpg"
         ]
       },
-      "testimonial": {
-        "quote": "Hiring The Game Hour was the absolute highlight of our reception! The rounds were challenging and hilarious, and the host was spectacular, like a true game show master. It was way more engaging than just having a DJ. Highly recommend for any celebration!",
-        "attribution": "Mr. Sharma, Anniversary Party Host"
-      },
       "cta": {
-        "headline": "Ready to host an event worthy of a standing ovation?",
-        "label": "Plan Your Bollywood Game Night!",
+        "headline": "Who knows every dialogue?",
+        "label": "Book Bollywood games",
         "href": "https://the-game-hour.bubbleapps.io/version-test/"
       },
       "eventTypes": [
-        "Anniversary party",
-        "Sangeet",
-        "Corporate Bollywood night",
-        "Private celebrations"
-      ]
+        "Anniversaries",
+        "Sangeets",
+        "Office Bollywood nights",
+        "Private parties"
+      ],
+      "tile": {
+        "word": "FILM",
+        "color": "red"
+      },
+      "practical": {
+        "headline": "Bollywood party games in Ahmedabad and across Gujarat.",
+        "where": "At any venue with a screen and speakers."
+      },
+      "related": ["wedding-or-haldi-games", "corporate-games", "birthday-games"]
     }
   ],
-  "gameCategories": [
-    {
-      "id": "strategy",
-      "name": "Strategy Games",
-      "description": "Engage minds with classic and modern strategy challenges that test wit and planning.",
-      "image": "/images/Game Types/Strategy Games.jpg"
-    },
-    {
-      "id": "icebreakers",
-      "name": "Icebreakers & Fun Starters",
-      "description": "Break the ice and get everyone laughing and interacting from the moment they arrive.",
-      "image": "/images/wedding-games-title.jpg",
-      "note": "Legacy reuses wedding title image, replace with dedicated asset in v2"
-    },
-    {
-      "id": "team-building",
-      "name": "Collaborative Team Building",
-      "description": "Foster teamwork and communication with activities designed to unite and inspire groups.",
-      "image": "/images/team-building-games.jpg"
-    }
-  ]
+  "practical": {
+    "whereAreas": "We travel to Ahmedabad, Gandhinagar, Vadodara, Surat, Rajkot, Anand and nearby.",
+    "facts": [
+      {
+        "title": "How long",
+        "description": "Around 90 minutes for most events. Bigger ones can run longer."
+      },
+      {
+        "title": "We bring",
+        "description": "The hosts and all the game equipment. We set up before and pack up after."
+      },
+      {
+        "title": "To confirm",
+        "description": "A 50% advance when you book. The rest is due after the event."
+      }
+    ],
+    "relatedTitle": "You might also like"
+  }
 }

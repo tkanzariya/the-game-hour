@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchSummary } from '@/lib/ops/api'
-import { formatMoney } from '@/lib/ops/format'
+import { formatMoney, formatMonthHeading } from '@/lib/ops/format'
 import type { OpsSummary, OpsSummaryPeriod } from '@/lib/ops/types'
 
 const PERIODS: { id: OpsSummaryPeriod; label: string }[] = [
@@ -67,25 +67,34 @@ export default function OpsFinancePage() {
           <div className="stats stats-vertical bg-base-100 shadow sm:stats-horizontal w-full">
             <div className="stat">
               <div className="stat-title">Booked</div>
-              <div className="stat-value text-xl">{formatMoney(summary.kpis.booked_price)}</div>
+              <div className="stat-value text-xl">
+                {formatMoney(summary.kpis.booked_price)}
+              </div>
             </div>
             <div className="stat">
               <div className="stat-title">Advances in</div>
-              <div className="stat-value text-xl">{formatMoney(summary.kpis.collected_advance)}</div>
+              <div className="stat-value text-xl">
+                {formatMoney(summary.kpis.collected_advance)}
+              </div>
             </div>
             <div className="stat">
               <div className="stat-title">Still to collect</div>
-              <div className="stat-value text-xl">{formatMoney(summary.kpis.remaining)}</div>
+              <div className="stat-value text-xl">
+                {formatMoney(summary.kpis.remaining)}
+              </div>
             </div>
             <div className="stat">
               <div className="stat-title">Expenses</div>
-              <div className="stat-value text-xl">{formatMoney(summary.kpis.expenses)}</div>
+              <div className="stat-value text-xl">
+                {formatMoney(summary.kpis.expenses)}
+              </div>
             </div>
           </div>
           <p className="text-sm opacity-70">
-            Social {summary.kpis.social_in_range} · Corporate {summary.kpis.corporate_in_range}
+            Social {summary.kpis.social_in_range} · Corporate{' '}
+            {summary.kpis.corporate_in_range}
           </p>
-          <div className="overflow-x-auto">
+          <div className="ops-sheet">
             <table className="table">
               <thead>
                 <tr>
@@ -106,7 +115,7 @@ export default function OpsFinancePage() {
                 ) : (
                   summary.by_month.map((row) => (
                     <tr key={row.month}>
-                      <td>{row.month}</td>
+                      <td>{formatMonthHeading(`${row.month}-01`)}</td>
                       <td>{formatMoney(row.price)}</td>
                       <td>{formatMoney(row.advance)}</td>
                       <td>{formatMoney(row.final)}</td>

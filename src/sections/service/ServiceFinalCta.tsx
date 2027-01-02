@@ -1,37 +1,17 @@
-import { Button } from '@/components/Button'
-import { CTA } from '@/components/CTA'
-import { Section } from '@/components/Section'
-import { Reveal } from '@/components/motion'
+import { Closing } from '@/components/site'
 import type { Service } from '@/data/types'
-import { getBookingLabel } from '@/lib/content/booking'
-import { getContactInfo } from '@/lib/content/company'
 import { resolveServiceCtaHref } from '@/lib/services'
 
-type ServiceFinalCtaProps = {
-  service: Service
-}
-
-export default function ServiceFinalCta({ service }: ServiceFinalCtaProps) {
-  const bookHref = resolveServiceCtaHref(service)
-  const contact = getContactInfo()
-
+export default function ServiceFinalCta({ service }: { service: Service }) {
   return (
-    <Section tone="default" padding="sm" id="book" profile="marketing">
-      <Reveal>
-        <CTA headline={service.cta.headline} tone="primary">
-          <Button
-            variant="secondary"
-            size="lg"
-            href={bookHref}
-            external={bookHref.startsWith('http')}
-          >
-            {service.cta.label}
-          </Button>
-          <Button variant="whatsapp" size="lg" href={contact.whatsappUrl} external>
-            {getBookingLabel('whatsappUs')}
-          </Button>
-        </CTA>
-      </Reveal>
-    </Section>
+    <Closing
+      title={service.cta.headline}
+      label={service.cta.label}
+      href={resolveServiceCtaHref(service)}
+      // The home page's closing photo is also in the wedding gallery.
+      slot={
+        service.slug === 'wedding-or-haldi-games' ? 'gallery-story-3' : 'homepage-hero'
+      }
+    />
   )
 }

@@ -2,48 +2,207 @@
   "meta": {
     "source": "The Game Hour FAQ set",
     "generated": "2026-05-23",
-    "note": "Edit questions and answers here. The booking FAQ auto-includes contact details from company-info.json and booking-links.json."
+    "note": "Edit questions and answers here. \"services\" limits a question to those service pages, \"home\" also shows it on the homepage. The booking answer includes the contact details from company-info.json and booking-links.json."
   },
   "sections": {
     "service": {
-      "title": "Frequently asked questions",
-      "subtitle": "Quick answers before you book. Reach out anytime if you need something specific."
+      "title": "Good to know",
+      "subtitle": "Something else on your mind? WhatsApp us and ask."
+    },
+    "home": {
+      "title": "Before you book",
+      "subtitle": "A few quick answers. Anything else, WhatsApp us."
     }
   },
   "bookingFaq": {
     "question": "How do I book The Game Hour?",
-    "responseTime": "We typically respond within 24 hours."
+    "responseTime": "We usually reply within 24 hours."
   },
   "items": [
     {
+      "id": "faq-birthday-small",
+      "question": "Do you run birthday games for small children?",
+      "answer": "Yes. Little ones get short team games with simple rules, and our host stays with them through every round. Older children and teens get proper contests.",
+      "services": ["birthday-games"]
+    },
+    {
+      "id": "faq-birthday-theme",
+      "question": "Can the games match our birthday theme?",
+      "answer": "Yes. Superheroes, sports, a favourite film: tell us the theme and we fit the games and props to it.",
+      "services": ["birthday-games"]
+    },
+    {
+      "id": "faq-birthday-adults",
+      "question": "Do you host birthday parties for adults too?",
+      "answer": "Yes. We run games for teen and adult birthdays, and a few rounds that get the parents playing at a children's party.",
+      "services": ["birthday-games"]
+    },
+    {
+      "id": "faq-corporate-what",
+      "question": "What kind of company events do you host?",
+      "answer": "Team building days, offsites, annual days, conferences, office parties and wellness weeks. Tell us what the day is for and we pick games that fit it.",
+      "services": ["corporate-games"]
+    },
+    {
+      "id": "faq-corporate-where",
+      "question": "Can you run team building games at our office?",
+      "answer": "Yes. We come to your office, hotel, resort or offsite venue in Ahmedabad or elsewhere in Gujarat, with the equipment and the hosts.",
+      "services": ["corporate-games"]
+    },
+    {
+      "id": "faq-corporate-teams",
+      "question": "How do you get different departments to mix?",
+      "answer": "We put people from different departments on the same team, then play rounds that are only won by talking to each other and planning together.",
+      "services": ["corporate-games"]
+    },
+    {
+      "id": "faq-social-home",
+      "question": "Can you host games at home?",
+      "answer": "Yes. A living room, a terrace, a small hall or the common plot all work. Tell us how much space there is and we choose games that fit.",
+      "services": ["social-gathering-games"]
+    },
+    {
+      "id": "faq-social-kitty",
+      "question": "Do you host kitty party games?",
+      "answer": "Yes. Kitty parties, family reunions, housewarmings and get-togethers with friends. Our host starts with quick games and builds up as the group warms up.",
+      "services": ["social-gathering-games"]
+    },
+    {
+      "id": "faq-social-strangers",
+      "question": "What if our guests do not know each other?",
+      "answer": "That is what the first games are for. Short team rounds put people who have just met on the same side, so they are talking within minutes.",
+      "services": ["social-gathering-games"]
+    },
+    {
+      "id": "faq-festival-crowd",
+      "question": "How many people can play at a society festival?",
+      "answer": "Hundreds. We set up several game zones that run at the same time, so people play instead of waiting in a queue.",
+      "services": ["game-festival"]
+    },
+    {
+      "id": "faq-festival-ages",
+      "question": "Is there something for children and for seniors?",
+      "answer": "Yes. A kids corner, old-school games and team contests each get their own space, with our staff at every zone.",
+      "services": ["game-festival"]
+    },
+    {
+      "id": "faq-festival-tournament",
+      "question": "Can you run a tournament for our society?",
+      "answer": "Yes. We can add knockout rounds, a leaderboard and a final, with a host on the mic for the announcements and prize-giving.",
+      "services": ["game-festival"]
+    },
+    {
+      "id": "faq-school-sports",
+      "question": "Can you organise our school sports day?",
+      "answer": "Yes. We plan the schedule and ground rotation, run the races and games, referee them and keep the score, so results are ready for the prize-giving.",
+      "services": ["school-and-collage-event"]
+    },
+    {
+      "id": "faq-school-college",
+      "question": "Do you host games at college fests, freshers and farewells?",
+      "answer": "Yes. We bring the games and the hosts, and keep things moving from opening to closing.",
+      "services": ["school-and-collage-event"]
+    },
+    {
+      "id": "faq-school-safety",
+      "question": "How do you keep students safe?",
+      "answer": "We mark the boundaries, check the equipment and agree a first-aid plan with you before the day.",
+      "services": ["school-and-collage-event"]
+    },
+    {
+      "id": "faq-wedding-which",
+      "question": "Which wedding functions do you host games at?",
+      "answer": "Haldi, mehendi, sangeet, receptions and cocktail evenings. Lawn games suit the daytime functions, music and dance rounds suit the evening.",
+      "services": ["wedding-or-haldi-games"]
+    },
+    {
+      "id": "faq-wedding-haldi",
+      "question": "Which games do you play at a haldi?",
+      "answer": "The Shoe Game, Find the Ring, antakshari and a tug of war between the bride's side and the groom's side are good places to start. We build the list around the couple and the guests.",
+      "services": ["wedding-or-haldi-games"]
+    },
+    {
+      "id": "faq-wedding-rituals",
+      "question": "Will the games get in the way of the rituals?",
+      "answer": "No. Our host works from your running order and plays in the gaps between the rituals and the food.",
+      "services": ["wedding-or-haldi-games"]
+    },
+    {
+      "id": "faq-traditional-which",
+      "question": "Which traditional Indian games do you bring?",
+      "answer": "Sack races, hopscotch, musical chairs and oversized versions of the board games our grandparents played on the floor. Tell us the crowd and we choose the mix.",
+      "services": ["traditional-games"]
+    },
+    {
+      "id": "faq-traditional-space",
+      "question": "How much space do traditional games need?",
+      "answer": "Any flat space works: a lawn, a hall or a community centre. There is almost no technical setup.",
+      "services": ["traditional-games"]
+    },
+    {
+      "id": "faq-traditional-new",
+      "question": "What if the children have never played these games?",
+      "answer": "They learn in a minute. The rules are simple, and the older guests usually enjoy teaching them.",
+      "services": ["traditional-games"]
+    },
+    {
+      "id": "faq-bollywood-need",
+      "question": "What do we need for a Bollywood game night?",
+      "answer": "A screen and speakers. We bring the picture rounds, song rounds and acting challenges ready to run on them, and a host to present it all.",
+      "services": ["bollywood-games"]
+    },
+    {
+      "id": "faq-bollywood-fans",
+      "question": "Do guests need to know a lot about films?",
+      "answer": "No. The rounds are pitched so that casual viewers can win too. The real fans get a few questions only they will know.",
+      "services": ["bollywood-games"]
+    },
+    {
+      "id": "faq-bollywood-which",
+      "question": "Which events suit Bollywood games?",
+      "answer": "Anniversaries, sangeets, office Bollywood nights and private parties. Any evening where people know the songs.",
+      "services": ["bollywood-games"]
+    },
+    {
       "id": "faq-areas",
       "question": "Which areas do you serve?",
-      "answer": "We organize events across Gujarat including Ahmedabad, Gandhinagar, Rajkot, Vadodara, Surat, and Anand. We travel to your venue.",
-      "category": "general"
+      "answer": "We run events across Gujarat, including Ahmedabad, Gandhinagar, Vadodara, Surat, Rajkot, Anand and nearby. We come to your venue.",
+      "home": true
     },
     {
       "id": "faq-ages",
       "question": "What age groups can participate?",
-      "answer": "Our games are designed for all ages, from toddlers to seniors, with age-appropriate activities tailored to your event.",
-      "category": "general"
+      "answer": "All of them, from toddlers to seniors. Tell us who is coming and we choose games that suit them.",
+      "home": true
+    },
+    {
+      "id": "faq-time",
+      "question": "How long does a game session last?",
+      "answer": "Around 90 minutes for most events. Bigger events can run longer, so tell us your schedule and we plan around it.",
+      "home": true
+    },
+    {
+      "id": "faq-arrange",
+      "question": "What do we need to arrange?",
+      "answer": "The space and the guests. We bring the equipment, set it up, host every round and pack it away. We play indoors and outdoors.",
+      "home": true
+    },
+    {
+      "id": "faq-price",
+      "question": "How much does it cost?",
+      "answer": "It depends on the headcount, the venue and how long you want us there. Send us those and your budget, and you get one clear price.",
+      "home": true
+    },
+    {
+      "id": "faq-confirm",
+      "question": "How do we confirm a date?",
+      "answer": "With a 50% advance, paid on the booking form. The rest is due after the event. If you cancel, the advance is not refunded.",
+      "home": true
     },
     {
       "id": "faq-booking",
       "question": "How do I book The Game Hour?",
-      "dynamic": true,
-      "category": "booking"
-    },
-    {
-      "id": "faq-corporate",
-      "question": "Do you offer corporate team-building programs?",
-      "answer": "Yes. Our corporate packages focus on collaboration, communication, and morale through facilitated games suited for offsites, annual days, and team events.",
-      "category": "corporate"
-    },
-    {
-      "id": "faq-custom",
-      "question": "Can games be customized for our event theme?",
-      "answer": "Absolutely. We tailor game selection, hosting style, and props to match birthdays, weddings, festivals, Bollywood nights, and corporate goals.",
-      "category": "services"
+      "dynamic": true
     }
   ]
 }

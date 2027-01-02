@@ -347,6 +347,8 @@ type Review = {
   sort_order: number
   placement: 'home' | 'service'
   service_slug: string | null
+  /** One of the made-up quotes the site started with: never shown to visitors. */
+  sample: boolean
 }
 type ReviewData = { testimonials: Review[]; services: { id: string; label: string }[] }
 
@@ -386,7 +388,12 @@ export function AdminTestimonials() {
             <h2 className="font-semibold">{review.name}</h2>
             <p className="text-sm opacity-70">
               {review.role} · {review.rating}/5 ·{' '}
-              {review.visible ? 'Visible' : 'Hidden'} ·{' '}
+              {review.sample
+                ? 'Example, not shown on the site'
+                : review.visible
+                  ? 'Visible'
+                  : 'Hidden'}{' '}
+              ·{' '}
               {review.placement === 'home'
                 ? 'Homepage'
                 : (model.data?.services.find(

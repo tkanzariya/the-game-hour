@@ -310,12 +310,31 @@ function cms_content_testimonial_public_payload(array $row): array
     ];
 }
 
+/**
+ * The quotes the site was first set up with are examples, not real clients. They stay in the dashboard
+ * until someone deletes or rewrites them, but the public site never shows them.
+ */
+function cms_content_is_sample_testimonial(array $row): bool
+{
+    static $samples = null;
+    if ($samples === null) {
+        $samples = [];
+        foreach (cms_content_seed_testimonials_from_json() as $seed) {
+            $samples[trim((string) $seed['review'])] = true;
+        }
+    }
+    return isset($samples[trim((string) ($row['review'] ?? ''))]);
+}
+
 /** @return array<string, mixed> */
 function cms_content_public_payload(): array
 {
     $testimonials = array_map(
         'cms_content_testimonial_public_payload',
-        cms_content_get_all_testimonials(false),
+        array_values(array_filter(
+            cms_content_get_all_testimonials(false),
+            static fn (array $row): bool => !cms_content_is_sample_testimonial($row),
+        )),
     );
     $metrics = [];
     foreach (cms_content_get_metric_values() as $key => $value) {

@@ -2,75 +2,100 @@
   "meta": {
     "source": "The Game Hour homepage",
     "generated": "2026-05-23",
-    "note": "Hero, Why Us, and How It Works copy for the homepage."
+    "note": "All words on the homepage. Photos are dashboard slots, see src/data/image-keys.ts."
   },
   "hero": {
-    "headlinePrimary": "Real laughter.",
-    "headlineAccent": "Zero screen time.",
-    "subheadline": "The Game Hour brings nostalgic, facilitator-led games to birthdays, weddings, corporate offsites, school fests, and community celebrations across Gujarat, so your guests connect, compete, and remember.",
-    "trustLine": "Trusted by families, HR teams, schools & societies",
-    "trustLinkLabel": "Ahmedabad & across Gujarat"
+    "headlinePrimary": "We bring",
+    "headlineAccent": "the fun.",
+    "taglineLines": ["Live group games,", "hosted at your event."],
+    "subheadline": "Birthdays, weddings, offices, schools and societies, anywhere in Gujarat.",
+    "exploreLabel": "See the games"
   },
   "whyUs": {
-    "title": "Why The Game Hour?",
-    "subtitle": "Ordinary events rely on food and small talk. We bring a curated game experience that turns strangers into teammates and events into stories.",
+    "title": "Nobody sits this one out.",
+    "subtitle": "Most events run on food and small talk. Ours get grandparents, interns and eight-year-olds on the same team.",
     "reasons": [
       {
-        "title": "Screen-free by design",
-        "description": "We pull guests into the room, not their phones. Nostalgic games spark real conversation and shared laughter.",
-        "icon": "target"
+        "title": "We host every round",
+        "description": "Our hosts explain, referee and keep the pace up. You get to play too."
       },
       {
-        "title": "Facilitators who lead the room",
-        "description": "Professional hosts run every round, so you relax while energy stays high from start to finish.",
-        "icon": "microphone"
+        "title": "Made for mixed ages",
+        "description": "Games are adjusted so toddlers, teens and grandparents can all join in."
       },
       {
-        "title": "Built for every age",
-        "description": "Toddlers, teens, parents, and grandparents, activities adapt so everyone feels included, not sidelined.",
-        "icon": "users"
+        "title": "No screens",
+        "description": "Old-school, hands-on games. Phones stay in pockets because people forget about them."
       },
       {
-        "title": "Corporate-ready, family-warm",
-        "description": "HR teams trust our structure; families love our playfulness. Same team, tuned to your audience.",
-        "icon": "handshake"
-      },
-      {
-        "title": "Custom packages, clear pricing",
-        "description": "Tell us your headcount, venue, and vibe, we shape a package that fits your budget without surprise chaos.",
-        "icon": "clipboard-list"
+        "title": "Priced to your event",
+        "description": "Tell us the headcount, venue and budget. You get one package and one clear price."
       },
       {
         "title": "We come to you",
-        "description": "Ahmedabad, Gandhinagar, Vadodara, Surat, Rajkot, Anand, and beyond. Setup and pack-down included.",
-        "icon": "map-pin"
+        "description": "Ahmedabad, Gandhinagar, Vadodara, Surat, Rajkot, Anand and nearby. Setup and pack-down included."
       }
     ]
   },
   "howItWorks": {
     "title": "How it works",
-    "subtitle": "Four simple steps from enquiry to unforgettable, no stress, no screens, all play.",
     "steps": [
       {
-        "step": "01",
         "title": "Book",
-        "description": "Share your date, venue, guest count, and event type, we respond with options fast."
+        "description": "Send the date, venue and guest count."
       },
       {
-        "step": "02",
         "title": "Plan",
-        "description": "We design a game lineup matched to your audience, corporate icebreakers or birthday chaos."
+        "description": "We suggest a line-up that suits your crowd."
       },
       {
-        "step": "03",
         "title": "Play",
-        "description": "Our facilitators arrive, set up, and run the experience. You host; we handle the energy."
+        "description": "Our hosts arrive, set up and run it all."
       },
       {
-        "step": "04",
-        "title": "Memories",
-        "description": "Guests leave buzzing with stories. You get credit for the most talked-about event of the year."
+        "title": "Remember",
+        "description": "Everyone goes home with a story."
       }
+    ]
+  },
+  "scene": {
+    "title": "What are you celebrating?",
+    "items": [
+      {
+        "word": "TEAM",
+        "serviceSlug": "corporate-games",
+        "text": "Offsites and annual days where the whole floor ends up cheering."
+      },
+      {
+        "word": "KIDS",
+        "serviceSlug": "birthday-games",
+        "text": "Every age plays, not just the loudest cousin."
+      },
+      {
+        "word": "FEST",
+        "serviceSlug": "game-festival",
+        "text": "Neighbours off their balconies and into a sack race."
+      },
+      {
+        "word": "WEDS",
+        "serviceSlug": "wedding-or-haldi-games",
+        "text": "Both families on the same side by round one."
+      }
+    ]
+  },
+  "experiences": {
+    "title": "All eight experiences",
+    "subtitle": "Pick your event. We choose the games, bring the equipment and host every round. At your venue in Ahmedabad, or anywhere in Gujarat."
+  },
+  "moments": {
+    "title": "From real events",
+    "linkLabel": "See the full gallery",
+    "captions": [
+      "Society festival",
+      "Birthday party",
+      "Hopscotch on the lawn",
+      "Office offsite",
+      "Garden party"
     ]
   }
 }

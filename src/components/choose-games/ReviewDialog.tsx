@@ -46,10 +46,10 @@ export function ReviewDialog({
     >
       <div className="modal-box flex max-h-[90dvh] flex-col p-0">
         <div className="border-base-300 border-b px-5 py-4">
-          <h2 id="review-title" className="font-heading text-xl font-semibold">
+          <h2 id="review-title" className="text-3xl">
             Send your {games.length} {games.length === 1 ? 'game' : 'games'}?
           </h2>
-          <p className="text-base-content/70 mt-1 text-sm">
+          <p className="mt-3">
             You can send your choice once. After that the list is locked, so take a last
             look.
           </p>
@@ -61,7 +61,7 @@ export function ReviewDialog({
               key={game.id}
               className="flex min-h-14 items-center justify-between gap-3 py-2"
             >
-              <span className="font-medium">{game.name}</span>
+              <span className="text-base-content font-semibold">{game.name}</span>
               <button
                 type="button"
                 className="btn btn-ghost btn-square size-11 min-h-0"
@@ -76,28 +76,28 @@ export function ReviewDialog({
         </ul>
 
         {error ? (
-          <div role="alert" className="alert alert-error mx-5 mt-3">
+          <div role="alert" className="alert alert-error mx-5 my-4">
             <span>{error}</span>
           </div>
         ) : null}
 
-        <div className="border-base-300 flex flex-col-reverse gap-2 border-t p-4 sm:flex-row sm:justify-end">
+        <div className="border-base-300 flex flex-col-reverse gap-2 border-t p-4 sm:flex-row sm:justify-end sm:gap-3">
           <button
             type="button"
-            className="btn h-12"
+            className="g-btn g-btn-line"
             disabled={sending}
             onClick={onClose}
           >
-            Keep Choosing
+            Keep choosing
           </button>
           <button
             type="button"
-            className="btn btn-primary h-12 min-w-40"
+            className="g-btn"
             disabled={sending || games.length === 0}
             onClick={onSend}
           >
             {sending ? <span className="loading loading-spinner" /> : null}
-            Send My Games
+            Send my games
           </button>
         </div>
       </div>

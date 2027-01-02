@@ -706,7 +706,7 @@ function InvoiceEditor({
                 <Row label="Total" value={inr(totals.total)} strong />
               </dl>
               <div className="divider my-0" />
-              <h3 className="text-base-content/70 text-xs font-semibold tracking-wide uppercase">
+              <h3 className="text-base-content/70 text-xs font-semibold">
                 Payments on the event
               </h3>
               <dl className="flex flex-col gap-2 text-sm">

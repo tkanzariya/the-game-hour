@@ -1,38 +1,21 @@
-import { GalleryCard } from '@/components/GalleryCard'
-import { Section } from '@/components/Section'
-import { Reveal, RevealItem } from '@/components/motion'
-import { getMergedServiceGallery } from '@/lib/gallery'
-import { toLightboxGallery } from '@/lib/lightbox'
+import { Link } from 'react-router-dom'
+import { Mosaic } from '@/components/site'
+import { ROUTES } from '@/constants/routes'
 import type { Service } from '@/data/types'
-import SectionIntro from '@/sections/home/SectionIntro'
+import { getServiceShots } from '@/lib/gallery'
 
-type ServiceGalleryProps = {
-  service: Service
-}
-
-export default function ServiceGallery({ service }: ServiceGalleryProps) {
-  const images = getMergedServiceGallery(service.slug)
-  const lightboxGallery = toLightboxGallery(images)
-
+export default function ServiceGallery({ service }: { service: Service }) {
   return (
-    <Section id="gallery" profile="marketing">
-      <SectionIntro
-        title="See the energy in action"
-        subtitle={`Real moments from ${service.name.toLowerCase()}, laughter, teamwork, and guests who forgot their phones.`}
-      />
-      <Reveal staggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {images.map((item, index) => (
-          <RevealItem key={item.id}>
-            <GalleryCard
-              src={item.src}
-              alt={item.alt}
-              caption={item.caption}
-              gallery={lightboxGallery}
-              galleryIndex={index}
-            />
-          </RevealItem>
-        ))}
-      </Reveal>
-    </Section>
+    <section className="g-sec" id="gallery">
+      <div className="g-wrap">
+        <div className="g-row">
+          <h2 className="g-h2">What it looks like</h2>
+          <Link className="g-link" to={ROUTES.gallery}>
+            See the full gallery
+          </Link>
+        </div>
+        <Mosaic shots={getServiceShots(service.slug)} />
+      </div>
+    </section>
   )
 }

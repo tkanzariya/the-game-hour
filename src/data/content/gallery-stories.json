@@ -2,29 +2,26 @@
   "meta": {
     "source": "The Game Hour event highlights",
     "generated": "2026-05-23",
-    "note": "Gallery page story blocks. imageId must match an id in src/data/gallery.json items."
+    "note": "Three photo stories on the gallery page. Photos are the gallery-story dashboard slots."
   },
-  "title": "Stories behind the photos",
-  "subtitle": "Every frame has context. Here are a few events guests still talk about.",
-  "itemEyebrow": "Real event",
-  "serviceLinkTemplate": "View {{serviceName}} package →",
+  "title": "Behind a few of them",
   "items": [
     {
       "id": "story-corporate",
-      "title": "Corporate offsite in Ahmedabad",
-      "context": "120 team members, mixed departments, one afternoon of facilitator-led challenges that turned quiet colleagues into cheering teammates.",
+      "title": "An office afternoon on the grass",
+      "context": "No tables, no slides. One circle, one host, and departments that rarely talk ending up on the same team.",
       "serviceSlug": "corporate-games"
     },
     {
       "id": "story-school",
-      "title": "School annual fest",
-      "context": "A campus-wide celebration where students rotated through high-energy rounds while teachers kept the schedule on track.",
+      "title": "A school day without desks",
+      "context": "Students move from round to round while our team keeps the schedule and the teachers get to watch.",
       "serviceSlug": "school-and-collage-event"
     },
     {
       "id": "story-festival",
-      "title": "Community festival",
-      "context": "Neighbours of every age lined up for traditional games and Bollywood rounds until the society lawn was full of laughter.",
+      "title": "The society lawn, full",
+      "context": "Children, parents and neighbours lining up for the same games.",
       "serviceSlug": "game-festival"
     }
   ]

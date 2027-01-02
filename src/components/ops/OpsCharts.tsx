@@ -16,7 +16,13 @@ function compactMoney(value: number): string {
 
 type HoverIndex = number | null
 
-const CHART = { w: 720, h: 280, l: 52, r: 16, t: 20, b: 40 }
+/** Drawn close to its real size on a laptop, so the labels stay readable there and on a phone. */
+const CHART = { w: 460, h: 250, l: 46, r: 8, t: 14, b: 34 }
+
+/** With many months, only every second or third one is named. */
+function showsLabel(index: number, total: number): boolean {
+  return (total - 1 - index) % Math.ceil(total / 9) === 0
+}
 
 function plotWidth(): number {
   return CHART.w - CHART.l - CHART.r
@@ -34,7 +40,9 @@ export function MoneyByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
   )
 
   if (rows.length === 0) {
-    return <p className="text-sm text-base-content/70">No money to show for this range.</p>
+    return (
+      <p className="text-sm text-base-content/70">No money to show for this range.</p>
+    )
   }
 
   const groupW = plotWidth() / rows.length
@@ -52,7 +60,7 @@ export function MoneyByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
     <div className="relative">
       <svg
         viewBox={`0 0 ${CHART.w} ${CHART.h}`}
-        className="h-64 w-full"
+        className="mt-3 h-auto max-h-96 w-full"
         role="img"
         aria-label="Revenue and expense by month"
         onMouseLeave={() => setHover(null)}
@@ -61,15 +69,32 @@ export function MoneyByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
           const y = CHART.t + plotHeight() * (1 - t)
           return (
             <g key={t}>
-              <line x1={CHART.l} x2={CHART.w - CHART.r} y1={y} y2={y} className="stroke-base-300" />
-              <text x={CHART.l - 8} y={y + 4} textAnchor="end" className="fill-base-content/50 text-[11px]">
+              <line
+                x1={CHART.l}
+                x2={CHART.w - CHART.r}
+                y1={y}
+                y2={y}
+                className="stroke-base-300"
+              />
+              <text
+                x={CHART.l - 8}
+                y={y + 4}
+                textAnchor="end"
+                className="fill-base-content/70 text-[13px]"
+              >
                 {compactMoney(max * t)}
               </text>
             </g>
           )
         })}
         <polygon points={revenueArea} className="fill-primary/10" />
-        <polyline points={revenueLine} fill="none" className="stroke-primary" strokeWidth="2.5" strokeLinejoin="round" />
+        <polyline
+          points={revenueLine}
+          fill="none"
+          className="stroke-primary"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
         <polyline
           points={expenseLine}
           fill="none"
@@ -93,14 +118,19 @@ export function MoneyByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
           return (
             <g key={row.month}>
               <circle cx={xAt(i)} cy={yAt(row.price)} r={r} className="fill-primary" />
-              <circle cx={xAt(i)} cy={yAt(row.expenses)} r={r} className="fill-warning" />
+              <circle
+                cx={xAt(i)}
+                cy={yAt(row.expenses)}
+                r={r}
+                className="fill-warning"
+              />
               <text
                 x={xAt(i)}
-                y={CHART.h - 14}
+                y={CHART.h - 12}
                 textAnchor="middle"
-                className={`text-[11px] ${lit ? 'fill-base-content font-semibold' : 'fill-base-content/60'}`}
+                className={`text-[13px] ${lit ? 'fill-base-content font-semibold' : 'fill-base-content/70'}`}
               >
-                {monthLabel(row.month)}
+                {lit || showsLabel(i, rows.length) ? monthLabel(row.month) : null}
               </text>
               <rect
                 x={CHART.l + groupW * i}
@@ -127,13 +157,12 @@ export function MoneyByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
 
 export function EventsByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
   const [hover, setHover] = useState<HoverIndex>(null)
-  const max = useMemo(
-    () => Math.max(...rows.map((row) => row.events), 1),
-    [rows],
-  )
+  const max = useMemo(() => Math.max(...rows.map((row) => row.events), 1), [rows])
 
   if (rows.length === 0) {
-    return <p className="text-sm text-base-content/70">No events to show for this range.</p>
+    return (
+      <p className="text-sm text-base-content/70">No events to show for this range.</p>
+    )
   }
 
   const groupW = plotWidth() / rows.length
@@ -144,7 +173,7 @@ export function EventsByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
     <div className="relative">
       <svg
         viewBox={`0 0 ${CHART.w} ${CHART.h}`}
-        className="h-64 w-full"
+        className="mt-3 h-auto max-h-96 w-full"
         role="img"
         aria-label="Events by month"
         onMouseLeave={() => setHover(null)}
@@ -153,8 +182,19 @@ export function EventsByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
           const y = CHART.t + plotHeight() * (1 - t)
           return (
             <g key={t}>
-              <line x1={CHART.l} x2={CHART.w - CHART.r} y1={y} y2={y} className="stroke-base-300" />
-              <text x={CHART.l - 8} y={y + 4} textAnchor="end" className="fill-base-content/50 text-[11px]">
+              <line
+                x1={CHART.l}
+                x2={CHART.w - CHART.r}
+                y1={y}
+                y2={y}
+                className="stroke-base-300"
+              />
+              <text
+                x={CHART.l - 8}
+                y={y + 4}
+                textAnchor="end"
+                className="fill-base-content/70 text-[13px]"
+              >
                 {Math.round(max * t)}
               </text>
             </g>
@@ -171,8 +211,21 @@ export function EventsByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
           const lit = hover === i
           return (
             <g key={row.month}>
-              <rect x={cx - barW / 2} y={y} width={barW} height={Math.max(hDone, 0)} rx="0" className={lit ? 'fill-success' : 'fill-success/80'} />
-              <rect x={cx - barW / 2} y={y + hDone} width={barW} height={Math.max(hUp, 0)} className={lit ? 'fill-info' : 'fill-info/80'} />
+              <rect
+                x={cx - barW / 2}
+                y={y}
+                width={barW}
+                height={Math.max(hDone, 0)}
+                rx="0"
+                className={lit ? 'fill-success' : 'fill-success/80'}
+              />
+              <rect
+                x={cx - barW / 2}
+                y={y + hDone}
+                width={barW}
+                height={Math.max(hUp, 0)}
+                className={lit ? 'fill-info' : 'fill-info/80'}
+              />
               <rect
                 x={cx - barW / 2}
                 y={y + hDone + hUp}
@@ -183,11 +236,11 @@ export function EventsByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
               />
               <text
                 x={cx}
-                y={CHART.h - 14}
+                y={CHART.h - 12}
                 textAnchor="middle"
-                className={`text-[11px] ${lit ? 'fill-base-content font-semibold' : 'fill-base-content/60'}`}
+                className={`text-[13px] ${lit ? 'fill-base-content font-semibold' : 'fill-base-content/70'}`}
               >
-                {monthLabel(row.month)}
+                {lit || showsLabel(i, rows.length) ? monthLabel(row.month) : null}
               </text>
               <rect
                 x={CHART.l + groupW * i}
@@ -213,13 +266,7 @@ export function EventsByMonthChart({ rows }: { rows: OpsSummaryMonth[] }) {
   )
 }
 
-function ChartTip({
-  title,
-  children,
-}: {
-  title: string
-  children: ReactNode
-}) {
+function ChartTip({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="pointer-events-none absolute top-4 right-4 z-10 min-w-44">
       <div className="card card-sm bg-neutral text-neutral-content shadow-lg">

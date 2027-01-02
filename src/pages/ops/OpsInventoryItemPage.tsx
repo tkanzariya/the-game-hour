@@ -514,9 +514,7 @@ function InvoiceLinks({ purchase }: { purchase: InventoryPurchase }) {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="card card-border bg-base-100 px-4 py-3">
-      <dt className="text-base-content/60 text-xs font-semibold tracking-wide uppercase">
-        {label}
-      </dt>
+      <dt className="text-base-content/60 text-xs font-semibold">{label}</dt>
       <dd className="font-heading mt-1 text-2xl font-semibold">{value}</dd>
       {hint ? <p className="text-base-content/60 text-xs">{hint}</p> : null}
     </div>

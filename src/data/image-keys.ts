@@ -77,15 +77,66 @@ function servicePageLabel(slug: (typeof SERVICE_SLUGS)[number]): string {
   return labels[slug] ?? serviceLabelBySlug[slug]
 }
 
-function serviceKeys(slug: (typeof SERVICE_SLUGS)[number]): Record<string, ImageKeyMeta> {
+/**
+ * Built-in photo for each service's home card and page top. When the top photo comes from another
+ * slot, that slot shows slider-1 instead, so a page never repeats a photo. Mirrored in cms/data/keys.php.
+ */
+const SERVICE_LEAD_PHOTOS: Record<
+  (typeof SERVICE_SLUGS)[number],
+  { tile: string; hero: string }
+> = {
+  'birthday-games': {
+    tile: 'services/social-gathering-games/slider-1.webp',
+    hero: 'services/birthday-games/slider-1.webp',
+  },
+  'corporate-games': {
+    tile: 'services/corporate-games/slider-3.webp',
+    hero: 'services/corporate-games/slider-3.webp',
+  },
+  'social-gathering-games': {
+    tile: 'services/social-gathering-games/title-card.webp',
+    hero: 'services/social-gathering-games/slider-2.webp',
+  },
+  'game-festival': {
+    tile: 'services/game-festival/slider-3.webp',
+    hero: 'services/game-festival/slider-3.webp',
+  },
+  'school-and-collage-event': {
+    tile: 'services/school-and-collage-event/slider-2.webp',
+    hero: 'services/school-and-collage-event/slider-2.webp',
+  },
+  'wedding-or-haldi-games': {
+    tile: 'services/wedding-or-haldi-games/slider-3.webp',
+    hero: 'services/wedding-or-haldi-games/slider-3.webp',
+  },
+  'traditional-games': {
+    tile: 'services/traditional-games/gallery-2.webp',
+    hero: 'services/traditional-games/gallery-4.webp',
+  },
+  'bollywood-games': {
+    tile: 'services/bollywood-games/slider-1.webp',
+    hero: 'services/bollywood-games/slider-2.webp',
+  },
+}
+
+function sliderFallback(base: string, hero: string, n: number): string {
+  if (n === 1) return hero
+  const own = `${base}/slider-${n}.webp`
+  return own === hero ? `${base}/slider-1.webp` : own
+}
+
+function serviceKeys(
+  slug: (typeof SERVICE_SLUGS)[number],
+): Record<string, ImageKeyMeta> {
   const base = `services/${slug}`
+  const { tile, hero } = SERVICE_LEAD_PHOTOS[slug]
   const cat = serviceCategoryBySlug[slug]
   const page = `${servicePageLabel(slug)} page`
   const keys: Record<string, ImageKeyMeta> = {
     [`${slug}-title-card`]: {
       title: cmsSectionLabel('Experiences for every celebration', 1),
       category: cat,
-      fallback: `${base}/title-card.webp`,
+      fallback: tile,
       usage: `${page} — home experience card`,
     },
   }
@@ -93,15 +144,18 @@ function serviceKeys(slug: (typeof SERVICE_SLUGS)[number]): Record<string, Image
     keys[`${slug}-slider-${n}`] = {
       title: cmsSectionLabel('Hero', n),
       category: cat,
-      fallback: `${base}/slider-${n}.webp`,
-      usage: n === 1 ? `${page} — hero banner` : `${page} — hero slider ${n}`,
+      fallback: sliderFallback(base, hero, n),
+      usage: n === 1 ? `${page} — top photo` : `${page} — gallery photo`,
     }
   }
   for (let n = 1; n <= 4; n += 1) {
     keys[`${slug}-gallery-${n}`] = {
       title: cmsSectionLabel('See the energy in action', n),
       category: cat,
-      fallback: `${base}/gallery-${n}.webp`,
+      fallback:
+        `${base}/gallery-${n}.webp` === hero
+          ? `${base}/slider-1.webp`
+          : `${base}/gallery-${n}.webp`,
       usage: `${page} — gallery grid photo ${n}`,
     }
   }
@@ -109,17 +163,23 @@ function serviceKeys(slug: (typeof SERVICE_SLUGS)[number]): Record<string, Image
 }
 
 const homepageKeys: Record<string, ImageKeyMeta> = {
-  'homepage-hero': {
-    title: cmsSectionLabel('Hero', 1),
+  'homepage-main': {
+    title: cmsSectionLabel('Top photo', 1),
     category: 'Homepage',
     fallback: 'homepage/hero.webp',
-    usage: 'Home page (/) — hero banner',
+    usage: 'Home page (/) — large photo behind the headline',
+  },
+  'homepage-hero': {
+    title: cmsSectionLabel('Closing photo', 1),
+    category: 'Homepage',
+    fallback: 'gallery/event-gallery-5.webp',
+    usage: 'Home page (/) — photo behind the last section',
   },
   'homepage-about-teaser': {
     title: cmsSectionLabel('Games & activities included', 1),
     category: 'Service Activity Cards',
     fallback: 'homepage/about-teaser.webp',
-    usage: 'All service pages — Icebreakers activity card',
+    usage: 'Not shown on the site at the moment',
   },
 }
 
@@ -127,8 +187,8 @@ const aboutKeys: Record<string, ImageKeyMeta> = {
   'about-hero': {
     title: cmsSectionLabel('Hero', 1),
     category: 'About',
-    fallback: 'gallery/moments/moment-3.webp',
-    usage: 'About page (/about) — hero banner',
+    fallback: 'services/corporate-games/slider-1.webp',
+    usage: 'About page (/about) — top photo',
   },
   'about-story': {
     title: cmsSectionLabel('Our story', 1),
@@ -140,72 +200,96 @@ const aboutKeys: Record<string, ImageKeyMeta> = {
     title: cmsSectionLabel('Why we believe in play', 1),
     category: 'About',
     fallback: 'gallery/moments/moment-1.webp',
-    usage: 'About page — Connection pillar card',
+    usage: 'About page — photo row',
   },
   'about-pillar-screen-free': {
     title: cmsSectionLabel('Why we believe in play', 2),
     category: 'About',
     fallback: 'gallery/moments/moment-2.webp',
-    usage: 'About page — Screen-free pillar card',
+    usage: 'About page — photo row',
   },
   'about-gallery-spotlight': {
     title: cmsSectionLabel('See the joy in action', 1),
     category: 'About',
-    fallback: 'gallery/event-gallery-2.webp',
-    usage: 'About page — gallery invite spotlight',
+    fallback: 'services/game-festival/gallery-3.webp',
+    usage: 'About page — photo row',
   },
 }
 
-for (let n = 1; n <= 4; n += 1) {
-  homepageKeys[`homepage-moment-${n}`] = {
-    title: cmsSectionLabel('A glimpse of the energy', n),
+export const HOME_MOMENT_CMS_KEYS = [
+  'homepage-moment-1',
+  'homepage-moment-2',
+  'homepage-moment-3',
+  'homepage-moment-4',
+  'homepage-moment-5',
+] as const
+
+const homeMomentFallbacks = [
+  'services/wedding-or-haldi-games/gallery-3.webp',
+  'gallery/event-gallery-1.webp',
+  'services/traditional-games/gallery-4.webp',
+  'gallery/moments/moment-2.webp',
+  'gallery/event-gallery-4.webp',
+] as const
+
+HOME_MOMENT_CMS_KEYS.forEach((key, index) => {
+  homepageKeys[key] = {
+    title: cmsSectionLabel('From real events', index + 1),
     category: 'Homepage',
-    fallback: `gallery/moments/moment-${n}.webp`,
-    usage: `Home page (/) — gallery teaser photo ${n}`,
+    fallback: homeMomentFallbacks[index],
+    usage: `Home page (/) — From real events, photo ${index + 1}`,
   }
-}
+})
 
 const serviceActivityKeys: Record<string, ImageKeyMeta> = {
   'homepage-team-building': {
     title: cmsSectionLabel('Games & activities included', 3),
     category: 'Service Activity Cards',
     fallback: 'homepage/team-building.webp',
-    usage: 'All service pages — Team Building activity card',
+    usage: 'Not shown on the site at the moment',
   },
   'homepage-strategy-games': {
     title: cmsSectionLabel('Games & activities included', 2),
     category: 'Service Activity Cards',
     fallback: 'homepage/strategy-games.webp',
-    usage: 'All service pages — Strategy Games activity card',
+    usage: 'Not shown on the site at the moment',
   },
 }
 
 const galleryFeaturedFallbacks = [
   'gallery/moments/moment-1.webp',
-  'gallery/event-gallery-2.webp',
+  'services/school-and-collage-event/slider-2.webp',
   'gallery/moments/moment-3.webp',
   'gallery/event-gallery-5.webp',
 ] as const
 
 const galleryEventMomentFallbacks = [
-  ...Array.from({ length: 9 }, (_, i) => `gallery/event-gallery-${i + 1}.webp`),
+  'gallery/event-gallery-1.webp',
+  'services/corporate-games/slider-3.webp',
+  'gallery/event-gallery-3.webp',
+  'gallery/event-gallery-4.webp',
+  'gallery/event-gallery-5.webp',
+  'gallery/event-gallery-6.webp',
+  'gallery/event-gallery-7.webp',
+  'gallery/event-gallery-8.webp',
+  'gallery/event-gallery-9.webp',
   'gallery/moments/moment-4.webp',
   'gallery/moments/moment-5.webp',
-  'gallery/moments/moment-6.webp',
+  'services/bollywood-games/slider-2.webp',
 ] as const
 
 const galleryStoryFallbacks = [
-  'gallery/event-gallery-2.webp',
-  'gallery/event-gallery-4.webp',
-  'gallery/event-gallery-6.webp',
+  'gallery/moments/moment-2.webp',
+  'services/school-and-collage-event/slider-1.webp',
+  'services/game-festival/gallery-3.webp',
 ] as const
 
 const galleryKeys: Record<string, ImageKeyMeta> = {
   'gallery-hero': {
     title: cmsSectionLabel('Hero', 1),
     category: 'Gallery',
-    fallback: 'gallery/gallery-hero.webp',
-    usage: 'Gallery page (/gallery) — hero banner',
+    fallback: 'services/game-festival/slider-2.webp',
+    usage: 'Gallery page (/gallery) — top photo',
   },
 }
 
@@ -214,7 +298,7 @@ for (let n = 1; n <= 4; n += 1) {
     title: cmsSectionLabel('Featured moments', n),
     category: 'Gallery',
     fallback: galleryFeaturedFallbacks[n - 1],
-    usage: 'Gallery page — Featured moments section',
+    usage: 'Gallery page — photo grid, first photos',
   }
 }
 
@@ -223,7 +307,7 @@ for (let n = 1; n <= 12; n += 1) {
     title: cmsSectionLabel('Event moments', n),
     category: 'Gallery',
     fallback: galleryEventMomentFallbacks[n - 1],
-    usage: 'Gallery page — Event moments grid (Browse by experience)',
+    usage: 'Gallery page — photo grid',
   }
 }
 

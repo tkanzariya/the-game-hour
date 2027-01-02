@@ -4,32 +4,32 @@
     "generated": "2026-05-23"
   },
   "main": [
-    { "label": "Home", "to": "/" },
-    { "label": "About", "to": "/about" },
+    { "label": "Experiences", "to": "/#experiences" },
     { "label": "Gallery", "to": "/gallery" },
+    { "label": "About", "to": "/about" },
     { "label": "Contact", "to": "/contact" }
   ],
   "footer": {
-    "tagline": "Bringing people together through fun, nostalgic games and interactive activities for all events.",
+    "tagline": "Live group games, hosted at your event. Ahmedabad and across Gujarat.",
     "quickLinks": [
-      { "label": "About Us", "to": "/about" },
+      { "label": "About", "to": "/about" },
       { "label": "Gallery", "to": "/gallery" },
       { "label": "Contact", "to": "/contact" },
-      { "label": "Become a Coach", "to": "/coach-registration" }
+      { "label": "Become a coach", "to": "/coach-registration" }
     ],
     "serviceLinks": [
-      { "label": "Birthday Games", "to": "/services/birthday-games" },
-      { "label": "Corporate Games", "to": "/services/corporate-games" },
-      { "label": "Social Gatherings", "to": "/services/social-gathering-games" },
-      { "label": "Game Festivals", "to": "/services/game-festival" },
-      { "label": "School & College", "to": "/services/school-and-college-events" },
-      { "label": "Wedding & Haldi", "to": "/services/wedding-or-haldi-games" },
-      { "label": "Traditional Games", "to": "/services/traditional-games" },
-      { "label": "Bollywood Games", "to": "/services/bollywood-games" }
+      { "label": "Birthdays", "to": "/services/birthday-games" },
+      { "label": "Corporate games", "to": "/services/corporate-games" },
+      { "label": "Get-togethers", "to": "/services/social-gathering-games" },
+      { "label": "Society festivals", "to": "/services/game-festival" },
+      { "label": "Schools and colleges", "to": "/services/school-and-college-events" },
+      { "label": "Weddings and haldi", "to": "/services/wedding-or-haldi-games" },
+      { "label": "Traditional games", "to": "/services/traditional-games" },
+      { "label": "Bollywood games", "to": "/services/bollywood-games" }
     ],
     "cta": {
-      "headline": "Ready to plan your next unforgettable event?",
-      "description": "Let's create moments of pure joy and connection, away from the screens."
+      "headline": "Tell us the date. We'll bring the games.",
+      "description": "Send the date, venue and guest count. We plan the rest with you."
     }
   }
 }

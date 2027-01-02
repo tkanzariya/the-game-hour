@@ -54,7 +54,20 @@ function cms_all_image_keys(): array
         'bollywood-games' => ['label' => 'Bollywood Theme', 'category' => 'Bollywood Theme', 'page' => 'Bollywood Games experience page'],
     ];
 
+    // Built-in photo for each service's home card and page top (mirrors SERVICE_LEAD_PHOTOS in src/data/image-keys.ts).
+    $leadPhotos = [
+        'birthday-games' => ['services/social-gathering-games/slider-1.webp', 'services/birthday-games/slider-1.webp'],
+        'corporate-games' => ['services/corporate-games/slider-3.webp', 'services/corporate-games/slider-3.webp'],
+        'social-gathering-games' => ['services/social-gathering-games/title-card.webp', 'services/social-gathering-games/slider-2.webp'],
+        'game-festival' => ['services/game-festival/slider-3.webp', 'services/game-festival/slider-3.webp'],
+        'school-and-collage-event' => ['services/school-and-collage-event/slider-2.webp', 'services/school-and-collage-event/slider-2.webp'],
+        'wedding-or-haldi-games' => ['services/wedding-or-haldi-games/slider-3.webp', 'services/wedding-or-haldi-games/slider-3.webp'],
+        'traditional-games' => ['services/traditional-games/gallery-2.webp', 'services/traditional-games/gallery-4.webp'],
+        'bollywood-games' => ['services/bollywood-games/slider-1.webp', 'services/bollywood-games/slider-2.webp'],
+    ];
+
     foreach ($services as $slug => $info) {
+        [$tile, $hero] = $leadPhotos[$slug];
         $label = $info['label'];
         $cat = $info['category'];
         $page = $info['page'];
@@ -63,22 +76,24 @@ function cms_all_image_keys(): array
         $keys["{$slug}-title-card"] = [
             'title' => cms_section_label('Experiences for every celebration', 1),
             'category' => $cat,
-            'fallback' => "{$base}/title-card.webp",
+            'fallback' => $tile,
             'usage' => "{$page} — home experience card",
         ];
         for ($n = 1; $n <= 3; $n++) {
+            $own = "{$base}/slider-{$n}.webp";
             $keys["{$slug}-slider-{$n}"] = [
                 'title' => cms_section_label('Hero', $n),
                 'category' => $cat,
-                'fallback' => "{$base}/slider-{$n}.webp",
-                'usage' => $n === 1 ? "{$page} — hero banner" : "{$page} — hero slider {$n}",
+                'fallback' => $n === 1 ? $hero : ($own === $hero ? "{$base}/slider-1.webp" : $own),
+                'usage' => $n === 1 ? "{$page} — top photo" : "{$page} — gallery photo",
             ];
         }
         for ($n = 1; $n <= 4; $n++) {
+            $own = "{$base}/gallery-{$n}.webp";
             $keys["{$slug}-gallery-{$n}"] = [
                 'title' => cms_section_label('See the energy in action', $n),
                 'category' => $cat,
-                'fallback' => "{$base}/gallery-{$n}.webp",
+                'fallback' => $own === $hero ? "{$base}/slider-1.webp" : $own,
                 'usage' => "{$page} — gallery grid photo {$n}",
             ];
         }

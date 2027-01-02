@@ -116,9 +116,7 @@ export function GameCard({ game, onEdit, onDelete }: GameCardProps) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <>
-      <dt className="text-base-content/60 pt-0.5 text-xs font-semibold tracking-wide uppercase">
-        {label}
-      </dt>
+      <dt className="text-base-content/60 pt-0.5 text-xs font-semibold">{label}</dt>
       <dd className="font-medium">{value || '—'}</dd>
     </>
   )

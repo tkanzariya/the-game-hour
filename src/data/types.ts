@@ -1,24 +1,15 @@
+/** The colours of the tiles in the logo (src/styles/site.css). */
+export type TileColor = 'red' | 'teal' | 'blue' | 'gold' | 'purple' | 'pink'
+
 export type ServiceSellingPoint = {
   title: string
   description: string
   icon: string
 }
 
-export type ServiceAccentTint =
-  | 'violet'
-  | 'warm'
-  | 'cool'
-  | 'celebration'
-  | 'community'
-  | 'heritage'
-  | 'cinema'
-
 export type ServiceHero = {
   headline: string
   subheadline: string
-  eyebrow?: string
-  trustLine?: string
-  accentTint?: ServiceAccentTint
 }
 
 export type ServiceIntro = {
@@ -40,11 +31,6 @@ export type ServiceImagesV2 = {
   gallery?: string[]
 }
 
-export type ServiceTestimonial = {
-  quote: string
-  attribution: string
-}
-
 export type ServiceCta = {
   headline: string
   label: string
@@ -58,10 +44,15 @@ export type Service = {
   name: string
   shortDescription: string
   hero: ServiceHero
+  /** Four letters for the page's letter blocks, and the logo colour the page wears. */
+  tile: { word: string; color: TileColor }
   intro: ServiceIntro
   sellingPoints: ServiceSellingPoint[]
   images: ServiceImages
-  testimonial: ServiceTestimonial
+  /** Heading and venue wording for the details under the intro. */
+  practical: { headline: string; where: string }
+  /** Slugs of up to three services linked at the end of the page. */
+  related: string[]
   cta: ServiceCta
   eventTypes: string[]
 }
@@ -92,16 +83,9 @@ export type ServicesData = {
     corporateBookingUrl?: string
   }
   services: Service[]
+  /** The same on every service page. */
+  practical: { whereAreas: string; facts: TitledText[]; relatedTitle: string }
   servicesPage?: ServicesPageContent
-  gameCategories?: GameCategory[]
-}
-
-export type GameCategory = {
-  id: string
-  name: string
-  description: string
-  image: string
-  note?: string
 }
 
 export type Testimonial = {
@@ -128,50 +112,41 @@ export type Testimonial = {
 }
 
 export type TestimonialsData = {
-  meta: {
-    source: string
-    generated: string
-    status?: string
-    notice?: string
-  }
+  meta: { note?: string }
   sections: {
-    home: { title: string; subtitle: string }
-    service: { title: string; subtitleTemplate: string }
+    home: { title: string }
+    service: { title: string }
   }
-  items: Testimonial[]
 }
 
-export type HomeWhyUsReason = {
-  title: string
-  description: string
-  icon: string
+export type GoogleReviewsData = {
+  meta: { note?: string }
+  rating: string
+  count: number
+  linkLabel: string
+  url: string
 }
 
-export type HomeHowItWorksStep = {
-  step: string
-  title: string
-  description: string
-}
+type TitledText = { title: string; description: string }
 
 export type HomePageContent = {
   meta: { source: string; generated: string; note?: string }
   hero: {
     headlinePrimary: string
     headlineAccent: string
+    taglineLines: [string, string]
     subheadline: string
-    trustLine: string
-    trustLinkLabel: string
+    exploreLabel: string
   }
-  whyUs: {
+  /** Words on the rolling blocks. Four words of four letters, see the scene in site.css. */
+  scene: {
     title: string
-    subtitle: string
-    reasons: HomeWhyUsReason[]
+    items: { word: string; serviceSlug: string; text: string }[]
   }
-  howItWorks: {
-    title: string
-    subtitle: string
-    steps: HomeHowItWorksStep[]
-  }
+  experiences: { title: string; subtitle: string }
+  whyUs: { title: string; subtitle: string; reasons: TitledText[] }
+  moments: { title: string; linkLabel: string; captions: string[] }
+  howItWorks: { title: string; steps: TitledText[] }
 }
 
 export type GalleryItem = {
@@ -183,11 +158,6 @@ export type GalleryItem = {
   featured?: boolean
   /** When set, shown on matching service detail gallery section */
   serviceSlug?: string
-}
-
-export type GalleryFilter = {
-  id: string
-  label: string
 }
 
 export type GalleryStory = {
@@ -203,70 +173,39 @@ export type GalleryMetric = {
 }
 
 export type GalleryPageContent = {
-  hero: {
-    eyebrow: string
-    headline: string
-    subheadline: string
-  }
-  featuredMoments: {
-    title: string
-    subtitle: string
-  }
-  browse: {
-    title: string
-    subtitle: string
-  }
-  grid: {
-    title: string
-    subtitle: string
-  }
-  filters: GalleryFilter[]
-  finalCta: {
-    headline: string
-    description: string
-    primaryLabel: string
-    secondaryLabel: string
-  }
+  events: { title: string; text: string }
+  hero: { headline: string; subheadline: string }
+  allLabel: string
+  finalCta: { headline: string }
 }
 
 export type GalleryData = {
   meta: { source: string; generated: string; note?: string }
-  hero: { headline: string; subheadline: string }
   items: GalleryItem[]
-  page?: GalleryPageContent
+  page: GalleryPageContent
 }
 
 export type FaqItem = {
   id: string
   question: string
   answer: string
-  category?: string
 }
 
-export type FaqsData = {
-  meta: { source: string; generated: string; note?: string }
-  items: FaqItem[]
+export type FaqContentItem = {
+  id: string
+  question: string
+  /** Missing on the booking question, which is filled in with the contact details. */
+  answer?: string
+  dynamic?: boolean
+  /** Only on these service pages. */
+  services?: string[]
+  /** Also on the homepage. */
+  home?: boolean
 }
-
-export type FaqContentItem =
-  | {
-      id: string
-      question: string
-      answer: string
-      category?: string
-    }
-  | {
-      id: string
-      question: string
-      dynamic: true
-      category?: string
-    }
 
 export type FaqsContentData = {
   meta: { source: string; generated: string; note?: string }
-  sections: {
-    service: { title: string; subtitle: string }
-  }
+  sections: Record<'home' | 'service', { title: string; subtitle: string }>
   bookingFaq: { question: string; responseTime: string }
   items: FaqContentItem[]
 }
@@ -325,7 +264,6 @@ export type SocialLinkItem = {
   id: 'instagram' | 'linkedin'
   url: string
   label: string
-  abbr: string
   /** @deprecated Use `lines` — kept for backward compatibility */
   tagline?: string
   lines?: string[]
@@ -431,9 +369,6 @@ export type EventStoriesData = {
 export type GalleryStoriesData = {
   meta: { source: string; generated: string; note?: string }
   title: string
-  subtitle: string
-  itemEyebrow: string
-  serviceLinkTemplate: string
   items: GalleryStory[]
 }
 
@@ -472,19 +407,6 @@ export type AssetManifest = {
   entries: AssetManifestEntry[]
 }
 
-export type AboutMilestone = {
-  era: string
-  title: string
-  summary: string
-}
-
-export type AboutPlayPillar = {
-  id: string
-  title: string
-  description: string
-  icon: string
-}
-
 export type AboutMetric = {
   value: string
   label: string
@@ -505,16 +427,6 @@ export type SiteMetric = {
 export type SiteStatsData = {
   meta: { source: string; generated: string; note?: string }
   metrics: SiteMetric[]
-  sections: {
-    home: { title: string; subtitle: string }
-  }
-  homeGalleryTeaser?: {
-    title: string
-    subtitle: string
-    primaryLabel: string
-    linkLabel: string
-    maxItems: number
-  }
 }
 
 export type AboutDifferentiator = {
@@ -535,39 +447,19 @@ export type AboutAudience = {
 
 export type AboutPageContent = {
   meta: { source: string; generated: string }
-  hero: {
-    eyebrow: string
-    headline: string
-    subheadline: string
-    trustLine: string
-  }
+  hero: { headline: string; subheadline: string }
   story: {
     title: string
     lead: string
     paragraphs: string[]
-    milestones: AboutMilestone[]
+    milestones: { era: string; summary: string }[]
   }
   believeInPlay: {
     title: string
-    subtitle: string
-    pillars: AboutPlayPillar[]
+    linkLabel: string
+    coach: { text: string; linkLabel: string }
+    pillars: TitledText[]
   }
-  galleryInvite: {
-    title: string
-    description: string
-    primaryLabel: string
-  }
-  experiencesInvite: {
-    title: string
-    description: string
-    primaryLabel: string
-    secondaryLabel: string
-    secondaryHref: string
-  }
-  finalCta: {
-    headline: string
-    description: string
-    primaryLabel: string
-    secondaryLabel: string
-  }
+  gallery: { title: string; linkLabel: string }
+  finalCta: { headline: string }
 }

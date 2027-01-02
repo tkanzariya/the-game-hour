@@ -1,11 +1,12 @@
 import { Seo } from '@/components/Seo'
 import {
   GalleryBrowseExperience,
-  GalleryFeaturedMoments,
+  GalleryEvents,
   GalleryFinalCta,
   GalleryHero,
   GalleryStories,
 } from '@/sections/gallery'
+import { useSiteData } from '@/hooks/useSiteData'
 import { ROUTES } from '@/constants/routes'
 import { SITE } from '@/utils/constants'
 import { buildSeo } from '@/utils/seo'
@@ -19,16 +20,15 @@ const gallerySeo = buildSeo({
 })
 
 export default function GalleryPage() {
+  useSiteData()
   return (
     <>
       <Seo {...gallerySeo} />
-      <main>
-        <GalleryHero />
-        <GalleryFeaturedMoments />
-        <GalleryBrowseExperience />
-        <GalleryStories />
-        <GalleryFinalCta />
-      </main>
+      <GalleryHero />
+      <GalleryBrowseExperience />
+      <GalleryStories />
+      <GalleryEvents />
+      <GalleryFinalCta />
     </>
   )
 }

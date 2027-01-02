@@ -189,9 +189,7 @@ export function PurchaseFormSheet({
       {hasSavedInvoice && purchase ? (
         <div className="border-base-300 rounded-box flex flex-wrap items-center justify-between gap-3 border p-3">
           <div className="min-w-0">
-            <p className="text-base-content/60 text-xs font-semibold tracking-wide uppercase">
-              Invoice
-            </p>
+            <p className="text-base-content/60 text-xs font-semibold">Invoice</p>
             <p className="truncate font-medium">{purchase.invoice_name ?? 'Invoice'}</p>
           </div>
           <div className="flex gap-2">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '@/components/Button'
+import { SiteButton } from '@/components/site'
 import { ROUTES } from '@/constants/routes'
 import { getContactInfo } from '@/lib/content/company'
 
@@ -35,7 +35,16 @@ export function BookingSuccess({ bookingId, category }: BookingSuccessProps) {
   return (
     <div className="card card-border bg-base-100 mx-auto max-w-lg text-center">
       <div className="card-body items-center gap-4 py-10">
-        <div className="badge badge-success badge-lg">Confirmed</div>
+        <svg
+          className="g-tick"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          aria-hidden
+        >
+          <path pathLength={1} d="M6 12.5l4 4 8-9" />
+        </svg>
         <h2 className="card-title font-heading justify-center text-2xl">
           We received your {category === 'corporate' ? 'corporate' : 'event'} booking
         </h2>
@@ -60,12 +69,10 @@ export function BookingSuccess({ bookingId, category }: BookingSuccessProps) {
         </div>
         {shareNote ? <p className="text-sm text-base-content/70">{shareNote}</p> : null}
         <div className="card-actions mt-2 justify-center">
-          <Button href={ROUTES.home} variant="primary">
-            Back to home
-          </Button>
-          <Button href={ROUTES.contact} variant="secondary">
+          <SiteButton href={ROUTES.home}>Back to home</SiteButton>
+          <SiteButton href={ROUTES.contact} outline>
             Contact us
-          </Button>
+          </SiteButton>
         </div>
       </div>
     </div>

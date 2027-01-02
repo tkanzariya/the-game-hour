@@ -18,15 +18,16 @@ const CmsContentContext = createContext<CmsContentContextValue | null>(null)
 export function CmsContentProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(isCmsContentReachable())
   const [reachable, setReachable] = useState(isCmsContentReachable())
-  const [content, setContent] = useState<CmsContentPayload | null>(getCmsContentPayload())
-  const [contentEpoch, setContentEpoch] = useState(0)
+  const [content, setContent] = useState<CmsContentPayload | null>(
+    getCmsContentPayload(),
+  )
 
   const refresh = async (): Promise<void> => {
     const next = await loadCmsContent(true)
-    setContent(next)
+    // A new object each time, so pages using useSiteData() pick up the new values.
+    setContent(next ? { ...next } : next)
     setReachable(isCmsContentReachable())
     setLoaded(true)
-    setContentEpoch((n) => n + 1)
   }
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function CmsContentProvider({ children }: { children: ReactNode }) {
 
   return (
     <CmsContentContext.Provider value={{ loaded, reachable, content, refresh }}>
-      <div key={contentEpoch}>{children}</div>
+      {children}
     </CmsContentContext.Provider>
   )
 }

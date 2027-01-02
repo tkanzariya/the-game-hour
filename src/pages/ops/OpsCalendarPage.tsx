@@ -85,7 +85,9 @@ export default function OpsCalendarPage() {
           <button
             type="button"
             className="btn join-item"
-            onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
+            onClick={() =>
+              setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))
+            }
           >
             Previous
           </button>
@@ -93,7 +95,9 @@ export default function OpsCalendarPage() {
           <button
             type="button"
             className="btn join-item"
-            onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
+            onClick={() =>
+              setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))
+            }
           >
             Next
           </button>
@@ -112,12 +116,15 @@ export default function OpsCalendarPage() {
         <div className="overflow-x-auto">
           <div className="grid min-w-[640px] grid-cols-7 gap-1">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-              <div key={d} className="px-2 py-1 text-xs font-semibold uppercase opacity-60">
+              <div key={d} className="px-2 py-1 text-xs font-semibold opacity-70">
                 {d}
               </div>
             ))}
             {cells.map((ymd, i) => (
-              <div key={ymd ?? `e-${i}`} className="card card-border min-h-28 bg-base-100 p-2">
+              <div
+                key={ymd ?? `e-${i}`}
+                className="card card-border min-h-28 bg-base-100 p-2"
+              >
                 {ymd ? (
                   <>
                     <p className="text-xs font-semibold">{Number(ymd.slice(8))}</p>
@@ -147,7 +154,9 @@ function CalendarEventLink({ event }: { event: OpsEventSummary }) {
       <Link
         to={`${ROUTES.opsEvents}/${event.id}`}
         className={`block truncate rounded px-1 py-0.5 text-xs transition ${
-          event.event_category === 'corporate' ? 'bg-info/20 hover:bg-info/40' : 'bg-secondary/20 hover:bg-secondary/40'
+          event.event_category === 'corporate'
+            ? 'bg-info/20 hover:bg-info/40'
+            : 'bg-secondary/20 hover:bg-secondary/40'
         }`}
         onMouseEnter={(mouseEvent) => {
           const box = mouseEvent.currentTarget.getBoundingClientRect()
@@ -175,7 +184,8 @@ function CalendarEventLink({ event }: { event: OpsEventSummary }) {
                 </p>
                 <p className="text-sm">{event.venue_name || 'No venue'}</p>
                 <p className="text-sm">
-                  {categoryLabel(event.event_category)} · {statusLabel(event.event_status)}
+                  {categoryLabel(event.event_category)} ·{' '}
+                  {statusLabel(event.event_status)}
                 </p>
                 <p className="text-sm tabular-nums">
                   {event.participant_count} people · {formatMoney(event.price)}

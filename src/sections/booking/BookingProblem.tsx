@@ -1,5 +1,17 @@
 import { useEffect, useRef } from 'react'
+import { trackEvent } from '@/lib/analytics/google'
 import { CONTACT } from '@/utils/constants'
+
+/**
+ * The message holds the visitor's name and phone. Google Analytics records the full address of every
+ * outside link that is clicked, so this is a button: their details never reach it.
+ */
+function openWhatsApp(url: string) {
+  trackEvent('whatsapp_click')
+  const opened = window.open(url, '_blank')
+  if (opened) opened.opener = null
+  else window.location.assign(url)
+}
 
 export type BookingProblemInfo = {
   /** Changes with every failure, so the message scrolls into view each time. */
@@ -45,14 +57,13 @@ export function BookingProblem({ problem }: { problem: BookingProblemInfo }) {
           ) : null}
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             {problem.whatsappHref ? (
-              <a
+              <button
+                type="button"
                 className="btn btn-neutral h-11 sm:min-w-48"
-                href={problem.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={() => openWhatsApp(problem.whatsappHref!)}
               >
                 Message us on WhatsApp
-              </a>
+              </button>
             ) : null}
             <a
               className="btn btn-neutral h-11 sm:min-w-48"

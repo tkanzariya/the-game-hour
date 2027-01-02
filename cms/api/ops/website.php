@@ -104,6 +104,7 @@ try {
                     $row['visible'] = (bool) $row['visible'];
                     $row['rating'] = (int) $row['rating'];
                     $row['sort_order'] = (int) $row['sort_order'];
+                    $row['sample'] = cms_content_is_sample_testimonial($row);
                 }
                 unset($row);
                 cms_json_response(['testimonials' => $rows, 'services' => cms_content_service_options()]);

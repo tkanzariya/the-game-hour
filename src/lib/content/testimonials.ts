@@ -4,7 +4,13 @@ import {
   isCmsContentReachable,
   type CmsTestimonial,
 } from '@/lib/cms-content'
-import type { Service, Testimonial, TestimonialsData } from '@/data/types'
+import googleReviewsJson from '@/data/content/google-reviews.json'
+import type {
+  GoogleReviewsData,
+  Service,
+  Testimonial,
+  TestimonialsData,
+} from '@/data/types'
 
 const testimonialsData = testimonialsJson as TestimonialsData
 
@@ -28,20 +34,13 @@ function cmsTestimonials(): Testimonial[] {
   return getCmsTestimonials().map(mapCmsTestimonial)
 }
 
-export function getTestimonialsMeta() {
-  return testimonialsData.meta
+/** Our rating on Google, kept by hand in google-reviews.json. */
+export function getGoogleReviews(): GoogleReviewsData {
+  return googleReviewsJson
 }
 
-export function getTestimonialsSection(context: 'home'): TestimonialsData['sections']['home']
-export function getTestimonialsSection(context: 'service'): TestimonialsData['sections']['service']
 export function getTestimonialsSection(context: 'home' | 'service') {
   return testimonialsData.sections[context]
-}
-
-export function getServiceTestimonialsSubtitle(serviceName: string): string {
-  const template = testimonialsData.sections.service.subtitleTemplate
-  const normalized = serviceName.toLowerCase().replace(/ games$/, '')
-  return template.replace('{{serviceName}}', normalized)
 }
 
 export function getAllTestimonials(): Testimonial[] {

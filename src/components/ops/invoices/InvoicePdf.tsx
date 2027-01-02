@@ -75,138 +75,100 @@ const s = StyleSheet.create({
     fontFamily: FONT.body,
     fontSize: 8.6,
     color: BRAND.text,
-    paddingTop: 40,
+    paddingTop: 30,
     paddingBottom: 30,
     paddingHorizontal: 36,
     lineHeight: 1.45,
-  },
-  topBar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 9,
-    backgroundColor: BRAND.navy,
-  },
-  topAccent: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 150,
-    height: 9,
-    backgroundColor: BRAND.violet,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    backgroundColor: BRAND.navyDark,
+    marginTop: -30,
+    marginHorizontal: -36,
+    marginBottom: 22,
+    paddingVertical: 22,
+    paddingHorizontal: 36,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logo: { width: 60, height: 58 },
   title: {
     fontFamily: FONT.heading,
-    fontSize: 27,
+    fontSize: 30,
     fontWeight: 700,
-    color: BRAND.navy,
-    letterSpacing: 1.5,
+    color: BRAND.white,
     lineHeight: 1,
   },
-  company: { fontSize: 9.5, color: BRAND.muted, marginTop: 5 },
+  company: {
+    fontSize: 10,
+    color: BRAND.onDark,
+    marginTop: 9,
+  },
   meta: { alignItems: 'flex-end', gap: 6 },
   metaItem: { alignItems: 'flex-end' },
   metaLabel: {
-    fontFamily: FONT.heading,
-    fontSize: 7,
-    fontWeight: 600,
-    color: BRAND.violetDeep,
-    letterSpacing: 1.2,
+    fontSize: 8,
+    color: BRAND.onDark,
   },
   metaValue: {
+    lineHeight: 1.45,
     fontFamily: FONT.heading,
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: 600,
-    color: BRAND.navy,
+    color: BRAND.white,
   },
-  rule: {
-    height: 2,
-    backgroundColor: BRAND.violet,
-    marginTop: 14,
-    marginBottom: 14,
-    width: 44,
+  info: {
+    flexDirection: 'row',
+    gap: 22,
   },
-  info: { flexDirection: 'row', gap: 12 },
   card: {
     flex: 1,
-    backgroundColor: BRAND.light,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
   },
   cardLabel: {
     fontFamily: FONT.heading,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 700,
-    color: BRAND.violetDeep,
-    letterSpacing: 1.3,
-    marginBottom: 5,
+    color: BRAND.navy,
+    marginBottom: 4,
   },
   strong: { fontWeight: 600, color: BRAND.navy },
   line: { fontSize: 8.6, color: BRAND.text },
   eventRow: { flexDirection: 'row', gap: 4 },
   tableHead: {
     flexDirection: 'row',
-    backgroundColor: BRAND.navy,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    marginTop: 16,
+    borderBottomWidth: 1.5,
+    borderColor: BRAND.navy,
+    paddingVertical: 6,
+    marginTop: 20,
   },
   th: {
-    fontFamily: FONT.heading,
-    fontSize: 7,
+    fontSize: 8.2,
     fontWeight: 600,
-    color: BRAND.white,
-    letterSpacing: 0.9,
+    color: BRAND.navy,
   },
   thMuted: {
-    fontFamily: FONT.heading,
-    fontSize: 7,
-    fontWeight: 600,
-    color: BRAND.muted,
-    letterSpacing: 0.9,
+    fontSize: 8.2,
+    color: BRAND.text,
   },
   tableRow: {
     flexDirection: 'row',
     paddingVertical: 12,
-    paddingHorizontal: 10,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
     borderBottomWidth: 1,
     borderColor: BRAND.line,
     alignItems: 'center',
   },
   taxHead: {
     flexDirection: 'row',
-    backgroundColor: BRAND.violetSoft,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: BRAND.line,
+    paddingTop: 9,
   },
   taxRow: {
     flexDirection: 'row',
-    paddingVertical: 9,
-    paddingHorizontal: 10,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
+    paddingTop: 2,
+    paddingBottom: 9,
     borderBottomWidth: 1,
     borderColor: BRAND.line,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
   },
-  tableEnd: { borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
   cNo: { width: '12%' },
   cDesc: { width: '40%' },
   cPrice: { width: '17%', textAlign: 'right' },
@@ -218,11 +180,10 @@ const s = StyleSheet.create({
   terms: { flex: 1 },
   sectionTitle: {
     fontFamily: FONT.heading,
-    fontSize: 7,
+    fontSize: 9.5,
     fontWeight: 700,
-    color: BRAND.violetDeep,
-    letterSpacing: 1.3,
-    marginBottom: 5,
+    color: BRAND.navy,
+    marginBottom: 4,
   },
   termLine: { fontSize: 7.8, color: BRAND.muted, marginBottom: 3 },
   panel: { width: 232 },
@@ -244,8 +205,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: BRAND.violet,
-    borderRadius: 8,
+    backgroundColor: BRAND.gold,
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginTop: 8,
@@ -254,20 +214,19 @@ const s = StyleSheet.create({
     fontFamily: FONT.heading,
     fontSize: 8.6,
     fontWeight: 600,
-    color: BRAND.white,
+    color: BRAND.navyDark,
   },
   dueValue: {
+    lineHeight: 1.45,
     fontFamily: FONT.heading,
     fontSize: 15,
     fontWeight: 700,
-    color: BRAND.white,
+    color: BRAND.navyDark,
   },
   bottom: { flexDirection: 'row', gap: 14, marginTop: 16, alignItems: 'stretch' },
   payCard: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: BRAND.line,
-    borderRadius: 8,
+    backgroundColor: BRAND.light,
     padding: 12,
   },
   payLine: { flexDirection: 'row', marginBottom: 3 },
@@ -277,7 +236,6 @@ const s = StyleSheet.create({
     width: 138,
     borderWidth: 1,
     borderColor: BRAND.line,
-    borderRadius: 8,
     padding: 10,
     alignItems: 'center',
   },
@@ -399,48 +357,44 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
       subject={`${title} for ${model.bill.name}`}
     >
       <Page size="A4" style={s.page}>
-        <View style={s.topBar} fixed />
-        <View style={s.topAccent} fixed />
-
         <View style={s.header}>
           <View style={s.brand}>
             <Image src={model.logo} style={s.logo} />
             <View>
-              <Text style={s.title}>INVOICE</Text>
+              <Text style={s.title}>Invoice</Text>
               <Text style={s.company}>{profile.company_name}</Text>
             </View>
           </View>
           <View style={s.meta}>
-            <MetaItem label="INVOICE NUMBER" value={model.number} />
-            <MetaItem label="DATE" value={invoiceDate(model.date)} />
+            <MetaItem label="Invoice number" value={model.number} />
+            <MetaItem label="Date" value={invoiceDate(model.date)} />
           </View>
         </View>
-        <View style={s.rule} />
 
         <View style={s.info}>
           <View style={s.card}>
-            <Text style={s.cardLabel}>FROM</Text>
+            <Text style={s.cardLabel}>From</Text>
             <Line strong>{profile.company_name}</Line>
             {profile.email ? <Line>{profile.email}</Line> : null}
             {profile.phone ? <Line>{profile.phone}</Line> : null}
             {model.gst && profile.gstin ? <Line>GSTIN: {profile.gstin}</Line> : null}
           </View>
           <View style={s.card}>
-            <Text style={s.cardLabel}>BILL TO</Text>
+            <Text style={s.cardLabel}>Bill to</Text>
             <Line strong>{model.bill.name}</Line>
             {model.bill.address ? <Line>{model.bill.address}</Line> : null}
             {model.bill.phone ? <Line>{model.bill.phone}</Line> : null}
             {model.bill.email ? <Line>{model.bill.email}</Line> : null}
           </View>
           <View style={s.card}>
-            <Text style={s.cardLabel}>EVENT DETAILS</Text>
+            <Text style={s.cardLabel}>Event</Text>
             <View style={s.eventRow}>
-              <Text style={[s.line, s.strong]}>Event Date:</Text>
+              <Text style={[s.line, s.strong]}>Date:</Text>
               <Text style={s.line}>{longDate(model.event.date)}</Text>
             </View>
             {model.event.time ? (
               <View style={s.eventRow}>
-                <Text style={[s.line, s.strong]}>Event Time:</Text>
+                <Text style={[s.line, s.strong]}>Time:</Text>
                 <Text style={s.line}>{clockTime(model.event.time)}</Text>
               </View>
             ) : null}
@@ -448,13 +402,13 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
         </View>
 
         <View style={s.tableHead}>
-          <Text style={[s.th, s.cNo]}>ITEM NO.</Text>
-          <Text style={[s.th, s.cDesc]}>DESCRIPTION</Text>
-          <Text style={[s.th, s.cPrice]}>PRICE</Text>
-          <Text style={[s.th, s.cQty]}>QTY</Text>
-          <Text style={[s.th, s.cAmount]}>AMOUNT</Text>
+          <Text style={[s.th, s.cNo]}>Item</Text>
+          <Text style={[s.th, s.cDesc]}>Description</Text>
+          <Text style={[s.th, s.cPrice]}>Price</Text>
+          <Text style={[s.th, s.cQty]}>Qty</Text>
+          <Text style={[s.th, s.cAmount]}>Amount</Text>
         </View>
-        <View style={model.gst ? s.tableRow : [s.tableRow, s.tableEnd]}>
+        <View style={s.tableRow}>
           <Text style={[s.line, s.cNo]}>1</Text>
           <Text style={[s.line, s.strong, s.cDesc]}>{model.item.name}</Text>
           <Text style={[s.line, s.num, s.cPrice]}>{inr(totals.taxable)}</Text>
@@ -465,11 +419,11 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
         {model.gst ? (
           <>
             <View style={s.taxHead}>
-              <Text style={[s.thMuted, s.cTax]}>TAXABLE VALUE</Text>
+              <Text style={[s.thMuted, s.cTax]}>Taxable value</Text>
               <Text style={[s.thMuted, s.cTax]}>CGST ({GST_HALF_PERCENT}%)</Text>
               <Text style={[s.thMuted, s.cTax]}>SGST ({GST_HALF_PERCENT}%)</Text>
-              <Text style={[s.thMuted, s.cTax]}>TOTAL TAX ({GST_PERCENT}%)</Text>
-              <Text style={[s.thMuted, s.cTax]}>TOTAL</Text>
+              <Text style={[s.thMuted, s.cTax]}>Total tax ({GST_PERCENT}%)</Text>
+              <Text style={[s.thMuted, s.cTax]}>Total</Text>
             </View>
             <View style={s.taxRow}>
               <Text style={[s.line, s.cTax]}>{inr(totals.taxable)}</Text>
@@ -485,7 +439,7 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
           <View style={s.terms}>
             {terms.length > 0 ? (
               <>
-                <Text style={s.sectionTitle}>TERMS &amp; CONDITIONS</Text>
+                <Text style={s.sectionTitle}>Terms and conditions</Text>
                 {terms.map((line, index) => (
                   <Text key={index} style={s.termLine}>
                     {index + 1}. {line}
@@ -535,7 +489,7 @@ export function InvoiceDocument({ model }: { model: InvoicePdfModel }) {
         <View style={s.bottom}>
           {hasBank ? (
             <View style={s.payCard}>
-              <Text style={s.sectionTitle}>PAYMENT INFORMATION</Text>
+              <Text style={s.sectionTitle}>How to pay</Text>
               <PayLine label="UPI ID" value={profile.upi_id} />
               <PayLine label="Bank" value={profile.bank_name} />
               <PayLine label="Name" value={profile.bank_account_name} />

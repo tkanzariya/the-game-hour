@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Seo } from '@/components/Seo'
-import { PageHero } from '@/components/PageHero'
-import { Section } from '@/components/Section'
+import { PageTop } from '@/components/site'
 import { StepIndicator, ToastNotice } from '@/components/booking'
 import {
   BookingCategoryStep,
@@ -11,6 +10,7 @@ import {
   BookingSuccess,
   type BookingProblemInfo,
 } from '@/sections/booking'
+import { trackEvent } from '@/lib/analytics/google'
 import { getBookingTitle, submitBooking } from '@/lib/booking/api'
 import { supportWhatsAppUrl } from '@/lib/booking/support'
 import {
@@ -75,6 +75,7 @@ export default function BookingPage() {
   })
 
   const selectCategory = (next: EventCategory) => {
+    trackEvent('booking_start', { event_category: next })
     setCategory(next)
     navigate({ pathname: ROUTES.book, search: bookingSearch(next) })
     setDetails((prev) =>
@@ -107,6 +108,7 @@ export default function BookingPage() {
       document.getElementById(firstKey)?.focus()
       return
     }
+    trackEvent('booking_details_done', { event_category: category })
     setStep(2)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -181,6 +183,10 @@ export default function BookingPage() {
         )
         return
       }
+      trackEvent('generate_lead', {
+        lead_source: 'booking_form',
+        event_category: category,
+      })
       setBookingId(result.bookingId)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
@@ -199,12 +205,12 @@ export default function BookingPage() {
   const indicatorStep = bookingId !== null ? 3 : !category ? 1 : step === 1 ? 2 : 3
   const heroSubtitle =
     bookingId !== null
-      ? 'We have your details and payment screenshot. Our team will confirm after verifying the advance payment.'
+      ? 'We have your details and payment screenshot. Our team will check the advance payment and confirm.'
       : !category
-        ? 'Start by choosing a social celebration or a corporate event. Then complete details and advance payment — we only save the booking after that.'
+        ? 'Three steps: your event, the details and the advance payment. Your booking is saved after the last one.'
         : category === 'corporate'
-          ? 'Share your company event details. Next you’ll complete the advance payment with a screenshot — we only save the booking after that.'
-          : 'Tell us about your celebration. Next you’ll complete the advance payment with a screenshot — we only save the booking after that.'
+          ? 'Tell us about your company event. Next comes the advance payment, and your booking is saved after that.'
+          : 'Tell us about your celebration. Next comes the advance payment, and your booking is saved after that.'
 
   return (
     <>
@@ -216,20 +222,13 @@ export default function BookingPage() {
           onClose={() => setToast(null)}
         />
       ) : null}
-      <PageHero
+      <PageTop
+        compact
         title={bookingId !== null ? 'Booking submitted' : title}
-        subtitle={heroSubtitle}
-        badge={
-          category === 'corporate'
-            ? 'Corporate booking'
-            : category === 'social'
-              ? 'Social booking'
-              : 'Book your event'
-        }
-        containerWidth="wide"
+        text={heroSubtitle}
       />
 
-      <Section tone="default" padding="sm" profile="marketing">
+      <section className="g-wrap py-12 md:py-16">
         <div className="mx-auto w-full min-w-0 max-w-3xl pb-8">
           {bookingId !== null && category ? (
             <BookingSuccess bookingId={bookingId} category={category} />
@@ -270,7 +269,7 @@ export default function BookingPage() {
             </>
           )}
         </div>
-      </Section>
+      </section>
     </>
   )
 }

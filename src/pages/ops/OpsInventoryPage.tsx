@@ -418,9 +418,7 @@ function Stat({
 }) {
   return (
     <div className="card card-border bg-base-100 px-4 py-3">
-      <dt className="text-base-content/60 text-xs font-semibold tracking-wide uppercase">
-        {label}
-      </dt>
+      <dt className="text-base-content/60 text-xs font-semibold">{label}</dt>
       <dd
         className={cn(
           'font-heading mt-1 text-2xl font-semibold',

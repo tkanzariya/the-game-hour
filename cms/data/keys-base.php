@@ -4,23 +4,29 @@
  * `fallback` = path under cms/static/images/ for bundled preview thumbnails.
  */
 $keys = [
-    'homepage-hero' => [
-        'title' => cms_section_label('Hero', 1),
+    'homepage-main' => [
+        'title' => cms_section_label('Top photo', 1),
         'category' => 'Homepage',
         'fallback' => 'homepage/hero.webp',
-        'usage' => 'Home page (/) — hero banner',
+        'usage' => 'Home page (/) — large photo behind the headline',
+    ],
+    'homepage-hero' => [
+        'title' => cms_section_label('Closing photo', 1),
+        'category' => 'Homepage',
+        'fallback' => 'gallery/event-gallery-5.webp',
+        'usage' => 'Home page (/) — photo behind the last section',
     ],
     'homepage-about-teaser' => [
         'title' => cms_section_label('Games & activities included', 1),
         'category' => 'Service Activity Cards',
         'fallback' => 'homepage/about-teaser.webp',
-        'usage' => 'All service pages — Icebreakers activity card',
+        'usage' => 'Not shown on the site at the moment',
     ],
     'about-hero' => [
         'title' => cms_section_label('Hero', 1),
         'category' => 'About',
-        'fallback' => 'gallery/moments/moment-3.webp',
-        'usage' => 'About page (/about) — hero banner',
+        'fallback' => 'services/corporate-games/slider-1.webp',
+        'usage' => 'About page (/about) — top photo',
     ],
     'about-story' => [
         'title' => cms_section_label('Our story', 1),
@@ -32,37 +38,37 @@ $keys = [
         'title' => cms_section_label('Why we believe in play', 1),
         'category' => 'About',
         'fallback' => 'gallery/moments/moment-1.webp',
-        'usage' => 'About page — Connection pillar card',
+        'usage' => 'About page — photo row',
     ],
     'about-pillar-screen-free' => [
         'title' => cms_section_label('Why we believe in play', 2),
         'category' => 'About',
         'fallback' => 'gallery/moments/moment-2.webp',
-        'usage' => 'About page — Screen-free pillar card',
+        'usage' => 'About page — photo row',
     ],
     'about-gallery-spotlight' => [
         'title' => cms_section_label('See the joy in action', 1),
         'category' => 'About',
-        'fallback' => 'gallery/event-gallery-2.webp',
-        'usage' => 'About page — gallery invite spotlight',
+        'fallback' => 'services/game-festival/gallery-3.webp',
+        'usage' => 'About page — photo row',
     ],
     'homepage-team-building' => [
         'title' => cms_section_label('Games & activities included', 3),
         'category' => 'Service Activity Cards',
         'fallback' => 'homepage/team-building.webp',
-        'usage' => 'All service pages — Team Building activity card',
+        'usage' => 'Not shown on the site at the moment',
     ],
     'homepage-strategy-games' => [
         'title' => cms_section_label('Games & activities included', 2),
         'category' => 'Service Activity Cards',
         'fallback' => 'homepage/strategy-games.webp',
-        'usage' => 'All service pages — Strategy Games activity card',
+        'usage' => 'Not shown on the site at the moment',
     ],
     'gallery-hero' => [
         'title' => cms_section_label('Hero', 1),
         'category' => 'Gallery',
-        'fallback' => 'gallery/gallery-hero.webp',
-        'usage' => 'Gallery page (/gallery) — hero banner',
+        'fallback' => 'services/game-festival/slider-2.webp',
+        'usage' => 'Gallery page (/gallery) — top photo',
     ],
     'branding-logo-light' => [
         'title' => cms_section_label('Site logo', 1),
@@ -90,18 +96,26 @@ $keys = [
     ],
 ];
 
-for ($n = 1; $n <= 4; $n++) {
+$homeMomentFallbacks = [
+    1 => 'services/wedding-or-haldi-games/gallery-3.webp',
+    2 => 'gallery/event-gallery-1.webp',
+    3 => 'services/traditional-games/gallery-4.webp',
+    4 => 'gallery/moments/moment-2.webp',
+    5 => 'gallery/event-gallery-4.webp',
+];
+
+for ($n = 1; $n <= 5; $n++) {
     $keys["homepage-moment-{$n}"] = [
-        'title' => cms_section_label('A glimpse of the energy', $n),
+        'title' => cms_section_label('From real events', $n),
         'category' => 'Homepage',
-        'fallback' => "gallery/moments/moment-{$n}.webp",
-        'usage' => "Home page (/) — gallery teaser photo {$n}",
+        'fallback' => $homeMomentFallbacks[$n],
+        'usage' => "Home page (/) — From real events, photo {$n}",
     ];
 }
 
 $galleryFeaturedFallbacks = [
     1 => 'gallery/moments/moment-1.webp',
-    2 => 'gallery/event-gallery-2.webp',
+    2 => 'services/school-and-collage-event/slider-2.webp',
     3 => 'gallery/moments/moment-3.webp',
     4 => 'gallery/event-gallery-5.webp',
 ];
@@ -111,31 +125,38 @@ for ($n = 1; $n <= 4; $n++) {
         'title' => cms_section_label('Featured moments', $n),
         'category' => 'Gallery',
         'fallback' => $galleryFeaturedFallbacks[$n],
-        'usage' => 'Gallery page — Featured moments section',
+        'usage' => 'Gallery page — photo grid, first photos',
     ];
 }
 
-$galleryEventFallbacks = [];
-for ($n = 1; $n <= 9; $n++) {
-    $galleryEventFallbacks[] = "gallery/event-gallery-{$n}.webp";
-}
-foreach ([4, 5, 6] as $n) {
-    $galleryEventFallbacks[] = "gallery/moments/moment-{$n}.webp";
-}
+$galleryEventFallbacks = [
+    'gallery/event-gallery-1.webp',
+    'services/corporate-games/slider-3.webp',
+    'gallery/event-gallery-3.webp',
+    'gallery/event-gallery-4.webp',
+    'gallery/event-gallery-5.webp',
+    'gallery/event-gallery-6.webp',
+    'gallery/event-gallery-7.webp',
+    'gallery/event-gallery-8.webp',
+    'gallery/event-gallery-9.webp',
+    'gallery/moments/moment-4.webp',
+    'gallery/moments/moment-5.webp',
+    'services/bollywood-games/slider-2.webp',
+];
 
 for ($n = 1; $n <= 12; $n++) {
     $keys["gallery-event-moment-{$n}"] = [
         'title' => cms_section_label('Event moments', $n),
         'category' => 'Gallery',
         'fallback' => $galleryEventFallbacks[$n - 1],
-        'usage' => 'Gallery page — Event moments grid (Browse by experience)',
+        'usage' => 'Gallery page — photo grid',
     ];
 }
 
 $galleryStoryFallbacks = [
-    1 => 'gallery/event-gallery-2.webp',
-    2 => 'gallery/event-gallery-4.webp',
-    3 => 'gallery/event-gallery-6.webp',
+    1 => 'gallery/moments/moment-2.webp',
+    2 => 'services/school-and-collage-event/slider-1.webp',
+    3 => 'services/game-festival/gallery-3.webp',
 ];
 
 for ($n = 1; $n <= 3; $n++) {

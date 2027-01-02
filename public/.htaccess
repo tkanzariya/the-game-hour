@@ -38,15 +38,20 @@
 
   # Pages that moved
   RewriteRule ^services/school-and-collage-event/?$ /services/school-and-college-events [R=301,L]
-  RewriteRule ^school-and-collage-event\.html$ /services/school-and-college-events [R=301,L]
-  RewriteRule ^(birthday-games|corporate-games|social-gathering-games|game-festival|wedding-or-haldi-games|traditional-games|bollywood-games)\.html$ /services/$1 [R=301,L]
+  RewriteRule ^school-and-collage-event(\.html)?/?$ /services/school-and-college-events [R=301,L]
+  RewriteRule ^(birthday-games|corporate-games|social-gathering-games|game-festival|wedding-or-haldi-games|traditional-games|bollywood-games)(\.html)?/?$ /services/$1 [R=301,L]
+  RewriteRule ^(about|contact)(-us)?\.html$ /$1 [R=301,L]
+  RewriteRule ^(about|contact)-us/?$ /$1 [R=301,L]
+  RewriteRule ^(gallery|book)\.html$ /$1 [R=301,L]
+  # Only when the visitor asked for it: Apache itself opens index.html for the home page.
+  RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
+  RewriteRule ^index(\.html)?$ / [NC,R=301,L]
   RewriteRule ^corporate-events/?$ /services/corporate-games [R=301,L]
   RewriteRule ^birthday-events/?$ /services/birthday-games [R=301,L]
   RewriteRule ^school-events/?$ /services/school-and-college-events [R=301,L]
   RewriteRule ^wedding-events/?$ /services/wedding-or-haldi-games [R=301,L]
   RewriteRule ^social-gathering/?$ /services/social-gathering-games [R=301,L]
   RewriteRule ^bollywood/?$ /services/bollywood-games [R=301,L]
-  RewriteRule ^(traditional-games|game-festival)/?$ /services/$1 [R=301,L]
   RewriteRule ^(services|game-library)/?$ / [R=301,L]
 
   # No trailing slash on page addresses

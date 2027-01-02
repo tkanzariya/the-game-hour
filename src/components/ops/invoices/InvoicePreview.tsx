@@ -21,45 +21,30 @@ const body = `'${FONT.body}', sans-serif`
 
 const caption: CSSProperties = {
   fontFamily: heading,
-  fontSize: pt(7),
+  fontSize: pt(9.5),
   fontWeight: 700,
-  color: BRAND.violetDeep,
-  letterSpacing: pt(1.3),
-  marginBottom: pt(5),
+  color: BRAND.navy,
+  marginBottom: pt(4),
 }
 
-const card: CSSProperties = {
-  flex: 1,
-  minWidth: 0,
-  background: BRAND.light,
-  borderRadius: pt(8),
-  padding: `${pt(10)} ${pt(12)}`,
-  overflowWrap: 'anywhere',
-}
+const column: CSSProperties = { flex: 1, minWidth: 0, overflowWrap: 'anywhere' }
 
 const strong: CSSProperties = { fontWeight: 600, color: BRAND.navy }
 const num: CSSProperties = { fontFamily: heading, fontWeight: 600, color: BRAND.navy }
 const edge = `${pt(1)} solid ${BRAND.line}`
 
-const th: CSSProperties = {
-  fontFamily: heading,
-  fontSize: pt(7),
-  fontWeight: 600,
-  letterSpacing: pt(0.9),
-}
+const th: CSSProperties = { fontSize: pt(8.2) }
 
 const ITEM_COLUMNS: CSSProperties = {
   display: 'grid',
   gridTemplateColumns: '12% 40% 17% 13% 18%',
   alignItems: 'center',
-  padding: `0 ${pt(10)}`,
 }
 
 const TAX_COLUMNS: CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'repeat(5, 20%)',
   textAlign: 'right',
-  padding: `0 ${pt(10)}`,
 }
 
 const right: CSSProperties = { textAlign: 'right' }
@@ -135,33 +120,17 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
         lineHeight: 1.45,
         display: 'flex',
         flexDirection: 'column',
-        padding: `${pt(40)} ${pt(36)} ${pt(30)}`,
+        padding: `0 ${pt(36)} ${pt(30)}`,
       }}
     >
-      <div
-        style={{
-          position: 'absolute',
-          inset: '0 0 auto 0',
-          height: pt(9),
-          background: BRAND.navy,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: pt(150),
-          height: pt(9),
-          background: BRAND.violet,
-        }}
-      />
-
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          background: BRAND.navyDark,
+          margin: `0 ${pt(-36)} ${pt(22)}`,
+          padding: `${pt(22)} ${pt(36)}`,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: pt(12) }}>
@@ -170,16 +139,15 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
             <div
               style={{
                 fontFamily: heading,
-                fontSize: pt(27),
+                fontSize: pt(30),
                 fontWeight: 700,
-                color: BRAND.navy,
-                letterSpacing: pt(1.5),
+                color: BRAND.white,
                 lineHeight: 1,
               }}
             >
-              INVOICE
+              Invoice
             </div>
-            <div style={{ fontSize: pt(9.5), color: BRAND.muted, marginTop: pt(5) }}>
+            <div style={{ fontSize: pt(10), color: BRAND.onDark, marginTop: pt(5) }}>
               {profile.company_name}
             </div>
           </div>
@@ -192,30 +160,20 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
             textAlign: 'right',
           }}
         >
-          <Meta label="INVOICE NUMBER" value={model.number} />
-          <Meta label="DATE" value={invoiceDate(model.date)} />
+          <Meta label="Invoice number" value={model.number} />
+          <Meta label="Date" value={invoiceDate(model.date)} />
         </div>
       </div>
-      <div
-        style={{
-          height: pt(2),
-          width: pt(44),
-          background: BRAND.violet,
-          margin: `${pt(14)} 0`,
-          flexShrink: 0,
-        }}
-      />
-
-      <div style={{ display: 'flex', gap: pt(12) }}>
-        <div style={card}>
-          <div style={caption}>FROM</div>
+      <div style={{ display: 'flex', gap: pt(22) }}>
+        <div style={column}>
+          <div style={caption}>From</div>
           <div style={strong}>{profile.company_name}</div>
           {profile.email ? <div>{profile.email}</div> : null}
           {profile.phone ? <div>{profile.phone}</div> : null}
           {model.gst && profile.gstin ? <div>GSTIN: {profile.gstin}</div> : null}
         </div>
-        <div style={card}>
-          <div style={caption}>BILL TO</div>
+        <div style={column}>
+          <div style={caption}>Bill to</div>
           <div style={strong}>{model.bill.name}</div>
           {model.bill.address ? (
             <div style={{ whiteSpace: 'pre-line' }}>{model.bill.address}</div>
@@ -223,14 +181,14 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
           {model.bill.phone ? <div>{model.bill.phone}</div> : null}
           {model.bill.email ? <div>{model.bill.email}</div> : null}
         </div>
-        <div style={card}>
-          <div style={caption}>EVENT DETAILS</div>
+        <div style={column}>
+          <div style={caption}>Event</div>
           <div>
-            <span style={strong}>Event Date:</span> {longDate(model.event.date)}
+            <span style={strong}>Date:</span> {longDate(model.event.date)}
           </div>
           {model.event.time ? (
             <div>
-              <span style={strong}>Event Time:</span> {clockTime(model.event.time)}
+              <span style={strong}>Time:</span> {clockTime(model.event.time)}
             </div>
           ) : null}
         </div>
@@ -240,26 +198,24 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
         style={{
           ...ITEM_COLUMNS,
           ...th,
-          background: BRAND.navy,
-          color: BRAND.white,
-          borderRadius: `${pt(8)} ${pt(8)} 0 0`,
-          paddingTop: pt(8),
-          paddingBottom: pt(8),
-          marginTop: pt(16),
+          fontWeight: 600,
+          color: BRAND.navy,
+          borderBottom: `${pt(1.5)} solid ${BRAND.navy}`,
+          paddingTop: pt(6),
+          paddingBottom: pt(6),
+          marginTop: pt(20),
         }}
       >
-        <div>ITEM NO.</div>
-        <div>DESCRIPTION</div>
-        <div style={right}>PRICE</div>
-        <div style={right}>QTY</div>
-        <div style={right}>AMOUNT</div>
+        <div>Item</div>
+        <div>Description</div>
+        <div style={right}>Price</div>
+        <div style={right}>Qty</div>
+        <div style={right}>Amount</div>
       </div>
       <div
         style={{
           ...ITEM_COLUMNS,
-          border: edge,
-          borderTop: 'none',
-          borderRadius: model.gst ? 0 : `0 0 ${pt(8)} ${pt(8)}`,
+          borderBottom: edge,
           paddingTop: pt(12),
           paddingBottom: pt(12),
         }}
@@ -277,27 +233,20 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
             style={{
               ...TAX_COLUMNS,
               ...th,
-              color: BRAND.muted,
-              background: BRAND.violetSoft,
-              borderLeft: edge,
-              borderRight: edge,
-              paddingTop: pt(6),
-              paddingBottom: pt(6),
+              paddingTop: pt(9),
             }}
           >
-            <div>TAXABLE VALUE</div>
+            <div>Taxable value</div>
             <div>CGST ({GST_HALF_PERCENT}%)</div>
             <div>SGST ({GST_HALF_PERCENT}%)</div>
-            <div>TOTAL TAX ({GST_PERCENT}%)</div>
-            <div>TOTAL</div>
+            <div>Total tax ({GST_PERCENT}%)</div>
+            <div>Total</div>
           </div>
           <div
             style={{
               ...TAX_COLUMNS,
-              border: edge,
-              borderTop: 'none',
-              borderRadius: `0 0 ${pt(8)} ${pt(8)}`,
-              paddingTop: pt(9),
+              borderBottom: edge,
+              paddingTop: pt(2),
               paddingBottom: pt(9),
             }}
           >
@@ -314,7 +263,7 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
         <div style={{ flex: 1 }}>
           {terms.length > 0 ? (
             <>
-              <div style={caption}>TERMS &amp; CONDITIONS</div>
+              <div style={caption}>Terms and conditions</div>
               {terms.map((line, index) => (
                 <div
                   key={index}
@@ -351,9 +300,8 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: BRAND.violet,
-              color: BRAND.white,
-              borderRadius: pt(8),
+              background: BRAND.gold,
+              color: BRAND.navyDark,
               padding: `${pt(10)} ${pt(12)}`,
               marginTop: pt(8),
               fontFamily: heading,
@@ -376,8 +324,8 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
         }}
       >
         {hasBank ? (
-          <div style={{ flex: 1, border: edge, borderRadius: pt(8), padding: pt(12) }}>
-            <div style={caption}>PAYMENT INFORMATION</div>
+          <div style={{ flex: 1, background: BRAND.light, padding: pt(12) }}>
+            <div style={caption}>How to pay</div>
             <PayLine label="UPI ID" value={profile.upi_id} />
             <PayLine label="Bank" value={profile.bank_name} />
             <PayLine label="Name" value={profile.bank_account_name} />
@@ -392,7 +340,6 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
             style={{
               width: pt(138),
               border: edge,
-              borderRadius: pt(8),
               padding: pt(10),
               textAlign: 'center',
             }}
@@ -496,18 +443,8 @@ function Sheet({ model }: { model: InvoicePdfModel }) {
 function Meta({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <div
-        style={{
-          fontFamily: heading,
-          fontSize: pt(7),
-          fontWeight: 600,
-          color: BRAND.violetDeep,
-          letterSpacing: pt(1.2),
-        }}
-      >
-        {label}
-      </div>
-      <div style={{ ...num, fontSize: pt(11.5) }}>{value}</div>
+      <div style={{ fontSize: pt(8), color: BRAND.onDark }}>{label}</div>
+      <div style={{ ...num, fontSize: pt(12), color: BRAND.white }}>{value}</div>
     </div>
   )
 }

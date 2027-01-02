@@ -4,10 +4,6 @@
     "generated": "2026-05-23",
     "note": "event-gallery-1..9 and Moments PNGs were missing on disk; v2 uses curated placeholders from service photos"
   },
-  "hero": {
-    "headline": "Our Event Gallery",
-    "subheadline": "Relive the laughter, excitement, and unforgettable moments from events powered by The Game Hour!"
-  },
   "items": [
     {
       "id": "gallery-1",
@@ -131,38 +127,16 @@
   ],
   "page": {
     "hero": {
-      "eyebrow": "Real events · Real joy",
-      "headline": "Moments of laughter you can almost hear.",
-      "subheadline": "These are not stock photos. They are real guests, real games, and real memories from birthdays, weddings, corporates, schools, and festivals across Gujarat."
+      "headline": "Photos from our events",
+      "subheadline": "Birthdays, weddings, offices, schools and societies across Gujarat."
     },
-    "featuredMoments": {
-      "title": "Featured moments",
-      "subtitle": "Energy, participation, and connection captured at events we hosted."
-    },
-    "browse": {
-      "title": "Browse by experience",
-      "subtitle": "Find the vibe closest to your event. Filter by experience type, no page reload needed."
-    },
-    "grid": {
-      "title": "Event moments",
-      "subtitle": "A curated look at the play we bring to venues across Gujarat."
-    },
-    "filters": [
-      { "id": "all", "label": "All moments" },
-      { "id": "birthday-games", "label": "Birthday Games" },
-      { "id": "corporate-games", "label": "Corporate Games" },
-      { "id": "school-and-collage-event", "label": "School Events" },
-      { "id": "wedding-or-haldi-games", "label": "Wedding Activities" },
-      { "id": "social-gathering-games", "label": "Social Gatherings" },
-      { "id": "traditional-games", "label": "Traditional Games" },
-      { "id": "game-festival", "label": "Game Festivals" },
-      { "id": "bollywood-games", "label": "Bollywood Games" }
-    ],
+    "allLabel": "Everything",
     "finalCta": {
-      "headline": "Ready to create your own memories?",
-      "description": "Tell us your date, venue, and crowd. We will design a game experience your guests will photograph on their own.",
-      "primaryLabel": "Book event",
-      "secondaryLabel": "WhatsApp us"
+      "headline": "Your event goes here next."
+    },
+    "events": {
+      "title": "Seen something you like?",
+      "text": "Every photo here is from an event we hosted in Ahmedabad or elsewhere in Gujarat. Pick yours to see what we would run."
     }
   }
 }

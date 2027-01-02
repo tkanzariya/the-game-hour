@@ -20,6 +20,7 @@
     "preview": "vite preview",
     "assets:migrate": "node scripts/migrate-assets.mjs",
     "assets:og-public": "node scripts/generate-public-og.mjs",
+    "assets:photos": "node scripts/photo-variants.mjs",
     "assets:favicons": "node scripts/generate-favicons.mjs",
     "assets": "npm run assets:migrate && npm run assets:og-public && npm run assets:favicons"
   },

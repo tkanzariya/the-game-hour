@@ -15,9 +15,3 @@ export function getSocialLink(id: SocialLinkItem['id']) {
 export function getSocialUrlsRecord(): Record<string, string> {
   return Object.fromEntries(socialData.items.map((item) => [item.id, item.url]))
 }
-
-export function getSocialMessagingLines(link: SocialLinkItem): string[] {
-  if (link.lines?.length) return link.lines
-  if (link.tagline) return [link.tagline]
-  return []
-}

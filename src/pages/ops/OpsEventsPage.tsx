@@ -1,7 +1,14 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '@/components/Icon/Icon'
+import { KindTile } from '@/components/ops/KindTile'
 import { fetchEvents } from '@/lib/ops/api'
 import {
   DATE_RANGE_OPTIONS,
@@ -130,9 +137,7 @@ export default function OpsEventsPage() {
               <select
                 className="select w-full"
                 value={dateRange}
-                onChange={(e) =>
-                  setDateRange(e.target.value as EventDateRangeFilter)
-                }
+                onChange={(e) => setDateRange(e.target.value as EventDateRangeFilter)}
               >
                 {DATE_RANGE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -153,24 +158,12 @@ export default function OpsEventsPage() {
           </label>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-base-content/70">
             <li className="flex items-center gap-2">
-              <span className="bg-secondary/30 inline-block size-4 rounded-field" />
+              <KindTile category="social" />
               Social
             </li>
             <li className="flex items-center gap-2">
-              <span className="bg-info/30 inline-block size-4 rounded-field" />
+              <KindTile category="corporate" />
               Corporate
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="status status-warning" />
-              Pending
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="status status-error" />
-              Cancelled
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="status status-success" />
-              Completed
             </li>
           </ul>
         </div>
@@ -184,7 +177,10 @@ export default function OpsEventsPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <span className="loading loading-spinner loading-lg" aria-label="Loading events" />
+          <span
+            className="loading loading-spinner loading-lg"
+            aria-label="Loading events"
+          />
         </div>
       ) : events.length === 0 ? (
         <div className="card bg-base-100 shadow">
@@ -195,112 +191,110 @@ export default function OpsEventsPage() {
         </div>
       ) : (
         <>
-        <div className="hidden md:block">
-          <div className="rounded-box bg-base-100 shadow">
-            <table className="table table-fixed table-sm w-full">
-              <colgroup>
-                <col className="w-28" />
-                <col className="w-24" />
-                <col />
-                <col className="w-16" />
-                <col className="w-32" />
-                <col />
-                <col className="w-16" />
-                <col className="w-28" />
-                <col className="w-12" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Time</th>
-                  <th>Customer</th>
-                  <th>
-                    <span className="sr-only">Status</span>
-                  </th>
-                  <th>Phone</th>
-                  <th>Venue</th>
-                  <th>People</th>
-                  <th>Age</th>
-                  <th>
-                    <span className="sr-only">Edit</span>
-                  </th>
-                </tr>
-              </thead>
-              {visibleGroups.map((group) => (
-                <tbody key={group.heading}>
+          <div className="hidden md:block">
+            <div className="ops-sheet">
+              <table className="table table-fixed table-sm w-full">
+                <colgroup>
+                  <col className="w-28" />
+                  <col className="w-24" />
+                  <col />
+                  <col className="w-32" />
+                  <col className="w-32" />
+                  <col />
+                  <col className="w-16" />
+                  <col className="w-28" />
+                  <col className="w-12" />
+                </colgroup>
+                <thead>
                   <tr>
-                    <th colSpan={9} className="bg-base-200 font-semibold">
-                      {group.heading}
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Phone</th>
+                    <th>Venue</th>
+                    <th className="text-end">People</th>
+                    <th>Age</th>
+                    <th>
+                      <span className="sr-only">Edit</span>
                     </th>
                   </tr>
-                  {group.events.map((event) => {
-                    const viewPath = `${ROUTES.opsEvents}/${event.id}`
-                    return (
-                      <tr
-                        key={String(event.id)}
-                        className={`cursor-pointer ${rowTone(event.event_category)}`}
-                        tabIndex={0}
-                        aria-label={`View ${event.display_name}`}
-                        onClick={() => navigate(viewPath)}
-                        onKeyDown={(e) => onRowKey(e, () => navigate(viewPath))}
-                      >
-                        <td className="whitespace-nowrap">
-                          {formatEventDate(event.event_date)}
-                        </td>
-                        <td className="whitespace-nowrap">
-                          {formatEventTime(event.event_time)}
-                        </td>
-                        <td className="font-medium">
-                          <CellTip text={event.display_name} />
-                        </td>
-                        <td>
-                          <StatusDot status={event.event_status} />
-                        </td>
-                        <td>
-                          <CellTip text={event.phone} />
-                        </td>
-                        <td>
-                          <CellTip text={event.venue_name ?? ''} />
-                        </td>
-                        <td className="text-end tabular-nums">
-                          {event.participant_count}
-                        </td>
-                        <td>
-                          <CellTip text={ageGroupLabel(event.age_group)} />
-                        </td>
-                        <td>
-                          <EditEventButton
-                            id={event.id}
-                            name={event.display_name}
-                          />
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              ))}
-            </table>
-          </div>
-        </div>
-        <div className="space-y-3 md:hidden">
-          {visibleGroups.map((group) => (
-            <section key={group.heading} className="space-y-2">
-              <h2 className="text-base font-semibold">{group.heading}</h2>
-              <div className="grid gap-2">
-                {group.events.map((event) => (
-                  <EventMobileRow key={String(event.id)} event={event} />
+                </thead>
+                {visibleGroups.map((group) => (
+                  <tbody key={group.heading}>
+                    <tr>
+                      <th colSpan={9} className="bg-base-200 font-semibold">
+                        {group.heading}
+                      </th>
+                    </tr>
+                    {group.events.map((event) => {
+                      const viewPath = `${ROUTES.opsEvents}/${event.id}`
+                      return (
+                        <tr
+                          key={String(event.id)}
+                          className="cursor-pointer"
+                          tabIndex={0}
+                          aria-label={`View ${event.display_name}`}
+                          onClick={() => navigate(viewPath)}
+                          onKeyDown={(e) => onRowKey(e, () => navigate(viewPath))}
+                        >
+                          <td className="whitespace-nowrap">
+                            {formatEventDate(event.event_date)}
+                          </td>
+                          <td className="whitespace-nowrap">
+                            {formatEventTime(event.event_time)}
+                          </td>
+                          <td className="font-medium">
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <KindTile category={event.event_category} />
+                              <CellTip text={event.display_name} />
+                            </span>
+                          </td>
+                          <td>
+                            <StatusDot status={event.event_status} />
+                          </td>
+                          <td>
+                            <CellTip text={event.phone} />
+                          </td>
+                          <td>
+                            <CellTip text={event.venue_name ?? ''} />
+                          </td>
+                          <td className="text-end tabular-nums">
+                            {event.participant_count}
+                          </td>
+                          <td>
+                            <CellTip text={ageGroupLabel(event.age_group)} />
+                          </td>
+                          <td>
+                            <EditEventButton id={event.id} name={event.display_name} />
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
                 ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        {pageCount > 1 ? (
-          <EventsPagination
-            page={currentPage}
-            pageCount={pageCount}
-            onPage={setPage}
-          />
-        ) : null}
+              </table>
+            </div>
+          </div>
+          <div className="space-y-3 md:hidden">
+            {visibleGroups.map((group) => (
+              <section key={group.heading} className="space-y-2">
+                <h2 className="text-base font-semibold">{group.heading}</h2>
+                <div className="grid gap-2">
+                  {group.events.map((event) => (
+                    <EventMobileRow key={String(event.id)} event={event} />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+          {pageCount > 1 ? (
+            <EventsPagination
+              page={currentPage}
+              pageCount={pageCount}
+              onPage={setPage}
+            />
+          ) : null}
         </>
       )}
     </div>
@@ -316,15 +310,18 @@ function EventMobileRow({ event }: { event: OpsEventSummary }) {
       role="link"
       tabIndex={0}
       aria-label={`View ${event.display_name}`}
-      className={`card card-sm min-w-0 cursor-pointer overflow-hidden shadow-sm ${rowTone(event.event_category)}`}
+      className="card card-sm bg-base-100 min-w-0 cursor-pointer overflow-hidden"
       onClick={() => navigate(viewPath)}
       onKeyDown={(e) => onRowKey(e, () => navigate(viewPath))}
     >
       <div className="card-body min-w-0 gap-2 p-3">
-        <div className="flex min-w-0 items-start gap-2">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <KindTile category={event.event_category} />
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-medium leading-tight">{event.display_name}</h3>
-            <p className="text-xs text-base-content/70">{eventTypeLabel(event.event_type)}</p>
+            <p className="text-xs text-base-content/70">
+              {eventTypeLabel(event.event_type)}
+            </p>
           </div>
           <EditEventButton id={event.id} name={event.display_name} />
         </div>
@@ -362,13 +359,7 @@ function EventMobileRow({ event }: { event: OpsEventSummary }) {
   )
 }
 
-function EditEventButton({
-  id,
-  name,
-}: {
-  id: OpsEventSummary['id']
-  name: string
-}) {
+function EditEventButton({ id, name }: { id: OpsEventSummary['id']; name: string }) {
   const stopRow = (event: MouseEvent) => {
     event.stopPropagation()
   }
@@ -430,18 +421,12 @@ function StatusDot({ status }: { status: OpsEventSummary['event_status'] }) {
       : status === 'cancelled'
         ? 'status-error'
         : 'status-success'
-  const label = statusLabel(status)
   return (
-    <div className="tooltip tooltip-bottom" data-tip={label}>
-      <span className={`status ${color}`} aria-label={label} />
-    </div>
+    <span className="flex items-center gap-2">
+      <span className={`status ${color}`} aria-hidden />
+      {statusLabel(status)}
+    </span>
   )
-}
-
-function rowTone(category: OpsEventSummary['event_category']) {
-  return category === 'corporate'
-    ? 'bg-info/15 hover:bg-info/25'
-    : 'bg-secondary/15 hover:bg-secondary/25'
 }
 
 function onRowKey(event: KeyboardEvent, open: () => void) {

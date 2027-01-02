@@ -358,9 +358,7 @@ function ExpiryLine({ inquiry }: { inquiry: OpsInquiry }) {
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <>
-      <dt className="text-base-content/60 text-xs font-semibold tracking-wide uppercase">
-        {label}
-      </dt>
+      <dt className="text-base-content/60 text-xs font-semibold">{label}</dt>
       <dd className="font-medium">{value}</dd>
     </>
   )

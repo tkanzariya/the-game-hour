@@ -1,1 +1,6 @@
-export { getFaqsSection, getAllFaqs, getFaqsForService } from '@/lib/content/faqs'
+export {
+  getFaqsSection,
+  getAllFaqs,
+  getHomeFaqs,
+  getFaqsForService,
+} from '@/lib/content/faqs'

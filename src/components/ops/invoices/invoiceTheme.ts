@@ -1,18 +1,17 @@
 /**
- * Invoice look, taken from the website (src/styles/tokens.css): navy primary, violet accent,
- * Poppins for headings and numbers, Montserrat for text. Used by both the PDF and the on-screen preview.
+ * Invoice look, taken from the website (src/styles/site.css): navy and marigold, straight edges, no
+ * capitals or tints for decoration. Used by both the PDF and the on-screen preview.
  */
 export const BRAND = {
-  navy: '#032a5d',
-  navyDark: '#021d40',
-  violet: '#8b5cf6',
-  violetDeep: '#6d28d9',
-  violetSoft: '#f3eeff',
-  light: '#f3f6fb',
-  line: '#e8eef6',
-  text: '#444444',
-  muted: '#6b7280',
-  stamp: '#d92d3a',
+  navy: '#14244a',
+  navyDark: '#091022',
+  gold: '#f6ae2d',
+  light: '#f1f3f7',
+  line: '#d5dae5',
+  text: '#3b4661',
+  muted: '#5c6780',
+  onDark: '#c9d1e2',
+  stamp: '#cf3a35',
   white: '#ffffff',
 } as const
 
