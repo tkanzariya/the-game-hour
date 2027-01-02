@@ -38,6 +38,12 @@
       "services": ["birthday-games"]
     },
     {
+      "id": "faq-birthday-quote",
+      "question": "What do you need to suggest a birthday games package?",
+      "answer": "Tell us the date, venue, approximate guest count, ages and budget. If you have a party theme or a fixed cake-cutting time, include that too. We use those details to recommend a set of games for your party.",
+      "services": ["birthday-games"]
+    },
+    {
       "id": "faq-corporate-what",
       "question": "What kind of company events do you host?",
       "answer": "Team building days, offsites, annual days, conferences, office parties and wellness weeks. Tell us what the day is for and we pick games that fit it.",
@@ -53,6 +59,12 @@
       "id": "faq-corporate-teams",
       "question": "How do you get different departments to mix?",
       "answer": "We put people from different departments on the same team, then play rounds that are only won by talking to each other and planning together.",
+      "services": ["corporate-games"]
+    },
+    {
+      "id": "faq-corporate-quote",
+      "question": "What do you need to plan our corporate games session?",
+      "answer": "Share your event date, venue, headcount and the time available. Let us know what you want from the session and whether we’ll be working indoors or outdoors. That helps us suggest a format for your team and venue.",
       "services": ["corporate-games"]
     },
     {
