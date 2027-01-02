@@ -10,7 +10,8 @@ import {
   createStaticRouter,
   StaticRouterProvider,
 } from 'react-router-dom'
-import { ROUTES, servicePath } from '@/constants/routes'
+import { blogArticlePath, ROUTES, servicePath } from '@/constants/routes'
+import { blogArticles } from '@/lib/content/blog'
 import { getServiceSlugs } from '@/lib/services'
 import { publicRoutes } from '@/public-routes'
 import { SITE } from '@/utils/constants'
@@ -30,6 +31,12 @@ export const prerenderPages: {
   { path: ROUTES.home, changefreq: 'weekly', priority: '1.0' },
   { path: ROUTES.about, changefreq: 'monthly', priority: '0.8' },
   { path: ROUTES.gallery, changefreq: 'weekly', priority: '0.8' },
+  { path: ROUTES.blog, changefreq: 'monthly', priority: '0.6' },
+  ...blogArticles.map(({ slug }) => ({
+    path: blogArticlePath(slug),
+    changefreq: 'monthly',
+    priority: '0.6',
+  })),
   { path: ROUTES.contact, changefreq: 'monthly', priority: '0.7' },
   { path: ROUTES.book, changefreq: 'monthly', priority: '0.9' },
   { path: ROUTES.coachRegistration, changefreq: 'monthly', priority: '0.5' },

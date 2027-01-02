@@ -1,0 +1,138 @@
+.g-blog-list {
+  max-width: 87rem;
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.g-blog-list section + section {
+  margin-top: clamp(2.75rem, 7vw, 5.5rem);
+}
+
+.g-blog-section-title,
+.g-guide-body h2 {
+  font-size: clamp(1.85rem, 4vw, 3rem);
+}
+
+.g-blog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 1.5rem;
+}
+
+.g-blog-card {
+  display: grid;
+  gap: 0.7rem;
+  color: var(--ink);
+}
+
+.g-blog-card .g-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.g-blog-card h3 {
+  font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+}
+
+.g-blog-card:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.14em;
+}
+
+.g-blog-card p {
+  color: var(--text);
+}
+
+.g-guide-hero {
+  background: var(--mist);
+}
+
+.g-guide-hero .g-wrap {
+  display: grid;
+  max-width: 100rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 4.5rem);
+  padding-block: clamp(7rem, 11vw, 10rem) clamp(2rem, 5vw, 4.5rem);
+}
+
+.g-guide-heading h1 {
+  margin-block: 1rem 1.25rem;
+  font-size: clamp(2.9rem, 5.9vw, 6.2rem);
+  text-wrap: initial;
+}
+
+.g-guide-hero .g-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+
+.g-guide-byline {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.g-guide-byline a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.g-guide-body {
+  width: min(100% - 2 * var(--gut), 47rem);
+  margin: 0 auto;
+  padding-block: clamp(2.75rem, 7vw, 6rem);
+}
+
+.g-guide-body section + section {
+  margin-top: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.g-guide-body h2 + p,
+.g-guide-body p + p {
+  margin-top: 0.7rem;
+}
+
+.g-guide-body .g-guide-source {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.g-guide-related ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.g-guide-booking {
+  padding: clamp(1.2rem, 4vw, 2rem);
+  border-top: 4px solid var(--gold);
+  background: var(--mist);
+}
+
+.g-guide-booking .g-btn {
+  margin-top: 1rem;
+}
+
+@media (max-width: 800px) {
+  .g-guide-hero .g-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .g-blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .g-blog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

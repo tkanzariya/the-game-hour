@@ -7,6 +7,8 @@ import HomePage from '@/pages/HomePage'
 import AboutPage from '@/pages/AboutPage'
 import ServiceDetailPage from '@/pages/ServiceDetailPage'
 import GalleryPage from '@/pages/GalleryPage'
+import BlogPage from '@/pages/BlogPage'
+import BlogArticlePage from '@/pages/BlogArticlePage'
 import ContactPage from '@/pages/ContactPage'
 import BookingPage from '@/pages/BookingPage'
 import CoachRegistrationPage from '@/pages/CoachRegistrationPage'
@@ -71,6 +73,8 @@ export const publicRoutes: RouteObject[] = [
       { path: 'services', element: experiencesRedirect },
       { path: 'services/:slug', element: <ServiceDetailPage /> },
       { path: ROUTES.gallery.slice(1), element: <GalleryPage /> },
+      { path: ROUTES.blog.slice(1), element: <BlogPage /> },
+      { path: ROUTES.blogArticle.slice(1), element: <BlogArticlePage /> },
       { path: ROUTES.contact.slice(1), element: <ContactPage /> },
       { path: 'book', element: <BookingPage /> },
       { path: ROUTES.coachRegistration.slice(1), element: <CoachRegistrationPage /> },

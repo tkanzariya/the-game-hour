@@ -7,6 +7,8 @@ export const ROUTES = {
   about: '/about',
   serviceDetail: '/services/:slug',
   gallery: '/gallery',
+  blog: '/blog',
+  blogArticle: '/blog/:slug',
   contact: '/contact',
   book: '/book',
   coachRegistration: '/coach-registration',
@@ -69,6 +71,10 @@ export const RENAMED_SERVICE_URL_SLUGS: Readonly<Record<string, string>> = SERVI
 /** Build path for a service detail page */
 export function servicePath(slug: string): string {
   return `/services/${serviceUrlSlug(slug)}`
+}
+
+export function blogArticlePath(slug: string): string {
+  return `${ROUTES.blog}/${slug}`
 }
 
 export function isBookingPath(pathname: string): boolean {
