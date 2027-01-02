@@ -1448,7 +1448,9 @@ body:has(.site) {
   .g-hero-host,
   .g-hero h1,
   .g-hero-foot {
-    animation: linear both;
+    /* Longhands: the build turns a shorthand with no name into "animation: none". */
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: --hero;
     animation-range: contain 0% contain 100%;
   }
@@ -1560,7 +1562,9 @@ body:has(.site) {
   .g-ph,
   .g-scene .g-cube,
   .g-says > div {
-    animation: linear both;
+    /* Longhands: the build turns a shorthand with no name into "animation: none". */
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: --scene;
     animation-range: contain 0% contain 100%;
   }
