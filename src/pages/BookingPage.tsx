@@ -47,6 +47,7 @@ export default function BookingPage() {
   const [details, setDetails] = useState<BookingDetails>(
     () => draft?.details ?? emptyBookingDetails(categoryFromUrl ?? 'social'),
   )
+  const [restored, setRestored] = useState(draft !== null)
   const [errors, setErrors] = useState<BookingFieldErrors>({})
   const [screenshot, setScreenshot] = useState<File | null>(null)
   const [screenshotError, setScreenshotError] = useState<string | undefined>()
@@ -66,7 +67,9 @@ export default function BookingPage() {
       return
     }
     setDetails((prev) =>
-      prev.event_category === category ? prev : emptyBookingDetails(category),
+      prev.event_category === category
+        ? prev
+        : (readBookingDraft(category)?.details ?? emptyBookingDetails(category)),
     )
   }, [category])
 
@@ -95,11 +98,15 @@ export default function BookingPage() {
     trackEvent('booking_start', { event_category: next })
     setCategory(next)
     navigate({ pathname: ROUTES.book, search: bookingSearch(next) })
-    setDetails((prev) =>
-      prev.event_category === next ? prev : emptyBookingDetails(next),
+    const saved = readBookingDraft(next)
+    setDetails(
+      (prev) =>
+        saved?.details ??
+        (prev.event_category === next ? prev : emptyBookingDetails(next)),
     )
+    setRestored(saved !== null)
     setErrors({})
-    setStep(1)
+    setStep(saved?.step ?? 1)
     setBookingId(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -113,6 +120,19 @@ export default function BookingPage() {
     setScreenshotError(undefined)
     setProblem(null)
     setToast(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const startOver = () => {
+    if (!category) return
+    clearBookingDraft()
+    setDetails(emptyBookingDetails(category))
+    setRestored(false)
+    setErrors({})
+    setScreenshot(null)
+    setScreenshotError(undefined)
+    setProblem(null)
+    setStep(1)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -144,10 +164,11 @@ export default function BookingPage() {
     setProblem(null)
     setToast(null)
     if (!screenshot) {
-      const message =
-        'Attach a payment screenshot to submit. Your booking is not saved yet.'
-      setScreenshotError(message)
-      showProblem({ message, support: false })
+      // One message, beside the button that fixes it.
+      setScreenshotError('Add your payment screenshot first.')
+      document
+        .getElementById('payment_screenshot')
+        ?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
     setScreenshotError(undefined)
@@ -186,7 +207,16 @@ export default function BookingPage() {
           }, 60)
           return
         }
-        if (fields.payment_screenshot) setScreenshotError(fields.payment_screenshot)
+        if (fields.payment_screenshot) {
+          setScreenshotError(fields.payment_screenshot)
+          // Their file was the problem, and the message under it already says why.
+          if (!result.support) {
+            document
+              .getElementById('payment_screenshot')
+              ?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            return
+          }
+        }
         showProblem(
           {
             message: result.error,
@@ -257,6 +287,19 @@ export default function BookingPage() {
           ) : (
             <>
               <StepIndicator current={indicatorStep} labels={STEP_LABELS} />
+              {restored && category ? (
+                <p className="mt-6 rounded-box bg-base-200 px-4 py-3 text-center text-sm">
+                  We kept the details you typed earlier on this device.{' '}
+                  <button
+                    type="button"
+                    className="link font-semibold"
+                    disabled={submitting}
+                    onClick={startOver}
+                  >
+                    Start over
+                  </button>
+                </p>
+              ) : null}
               <div className="mt-8">
                 {!category ? (
                   <BookingCategoryStep onSelect={selectCategory} />

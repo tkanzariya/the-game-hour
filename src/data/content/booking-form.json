@@ -20,9 +20,13 @@
     "changeType": "Change event type"
   },
   "payment": {
-    "title": "Complete your advance payment",
-    "intro": "Please pay the agreed advance amount by UPI or bank transfer.",
-    "screenshotRequired": "After making the payment, upload a screenshot of the successful payment below. Your booking will be submitted only after the payment screenshot is uploaded.",
+    "title": "Pay the advance",
+    "steps": [
+      "Pay the agreed amount in any one way below.",
+      "Take a screenshot of the successful payment.",
+      "Upload it on the next screen to book."
+    ],
+    "screenshotRequired": "Your booking is saved only after you upload it and submit.",
     "help": "Need help with the payment amount? Contact Vijay Kanzariya at +91 99240 07700",
     "helpPhone": "+919924007700",
     "upiId": "pingakshaevents@sbi",
@@ -32,18 +36,7 @@
       "accountName": "PINGAKSHA EVENTS",
       "accountNumber": "43690602826",
       "ifsc": "SBIN0000362"
-    },
-    "steps": [
-      { "title": "Pay", "body": "Tap Pay with UPI app, copy the UPI ID or scan the QR code, then pay the advance." },
-      {
-        "title": "Screenshot",
-        "body": "Take a screenshot showing the successful payment."
-      },
-      {
-        "title": "Upload & Submit",
-        "body": "Upload the screenshot below and click Submit."
-      }
-    ]
+    }
   },
   "terms": [
     "50% advance payment is required to confirm your booking.",

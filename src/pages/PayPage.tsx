@@ -1,7 +1,7 @@
 import { Seo } from '@/components/Seo'
+import { PaymentOptions } from '@/components/booking'
 import { PageTop, SiteButton } from '@/components/site'
 import { ROUTES } from '@/constants/routes'
-import { upiPayLink, useCopy, useQrImage } from '@/hooks/useUpi'
 import { getBookingFormContent } from '@/lib/booking/api'
 import { getContactInfo } from '@/lib/content/company'
 import { SITE } from '@/utils/constants'
@@ -12,10 +12,7 @@ import { buildSeo } from '@/utils/seo'
  * Not listed in search or the menu.
  */
 export default function PayPage() {
-  const { upiId, upiPayeeName, bank } = getBookingFormContent().payment
-  const link = upiPayLink(upiId, upiPayeeName)
-  const qr = useQrImage(link)
-  const { copy, label } = useCopy()
+  const { upiPayeeName } = getBookingFormContent().payment
 
   const whatsapp = `${getContactInfo().whatsappUrl}?text=${encodeURIComponent(
     'Hi The Game Hour, I have made a payment. Here is the screenshot.',
@@ -33,71 +30,22 @@ export default function PayPage() {
       />
       <PageTop
         compact
-        title="Pay by UPI"
+        title="Pay The Game Hour"
         text={`Your app should show the name ${upiPayeeName}.`}
       />
 
-      <section className="g-sec g-pay" aria-label="Payment details">
-        <div className="g-wrap g-pay-in">
-          <div>
-            <h2>Our UPI ID</h2>
-            <p className="g-pay-id">{upiId}</p>
-            <div className="g-actions">
-              <button type="button" className="g-btn" onClick={() => copy(upiId)}>
-                {label(upiId, 'Copy UPI ID')}
-              </button>
-              <a className="g-btn g-btn-line g-upi-app" href={link}>
-                Pay with UPI app
-              </a>
-            </div>
-            <ol>
-              <li>Copy the UPI ID.</li>
-              <li>
-                Open Google Pay, PhonePe or any UPI app and choose to pay a UPI ID.
-              </li>
-              <li>Paste it, check the name and enter the amount.</li>
-              <li>Send us the screenshot.</li>
+      <section className="g-sec" aria-label="Payment details">
+        <div className="g-wrap">
+          <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6">
+            <ol className="w-full list-inside list-decimal space-y-1 rounded-box bg-warning/20 p-3 text-sm leading-relaxed">
+              <li>Pay the agreed amount in any one way below.</li>
+              <li>Take a screenshot of the successful payment.</li>
+              <li>Send it to us on WhatsApp.</li>
             </ol>
+            <PaymentOptions />
             <SiteButton href={whatsapp} outline>
               Send screenshot on WhatsApp
             </SiteButton>
-          </div>
-
-          <div>
-            <h2>Scan to pay</h2>
-            <p>Reading this on a computer? Scan the code with your phone.</p>
-            <div className="g-pay-qr">
-              {qr ? <img src={qr} alt={`UPI QR code for ${upiId}`} /> : null}
-            </div>
-            <h2>Bank transfer</h2>
-            <dl>
-              <div>
-                <dt>Bank</dt>
-                <dd>{bank.name}</dd>
-              </div>
-              <div>
-                <dt>Name</dt>
-                <dd>{bank.accountName}</dd>
-              </div>
-              {[
-                ['Account', bank.accountNumber],
-                ['IFSC', bank.ifsc],
-              ].map(([name, value]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd>
-                    {value}
-                    <button
-                      type="button"
-                      className="g-link"
-                      onClick={() => copy(value)}
-                    >
-                      {label(value, 'Copy')}
-                    </button>
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </section>
