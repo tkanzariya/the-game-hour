@@ -6,6 +6,7 @@
   "main": [
     { "label": "Experiences", "to": "/#experiences" },
     { "label": "Gallery", "to": "/gallery" },
+    { "label": "Blog", "to": "/blog" },
     { "label": "About", "to": "/about" },
     { "label": "Contact", "to": "/contact" }
   ],
