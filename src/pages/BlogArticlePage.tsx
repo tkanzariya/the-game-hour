@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useViewTransitionState } from 'react-router-dom'
 import { BlogCover } from '@/components/site/BlogCover'
 import { JsonLd, Seo } from '@/components/Seo'
 import { SiteButton } from '@/components/site'
@@ -11,6 +11,7 @@ import NotFoundPage from './NotFoundPage'
 
 export default function BlogArticlePage() {
   const { slug } = useParams<{ slug: string }>()
+  const moving = useViewTransitionState(blogArticlePath(slug ?? ''))
   const article = blogArticles.find((entry) => entry.slug === slug)
   if (!article) return <NotFoundPage />
 
@@ -51,11 +52,11 @@ export default function BlogArticlePage() {
           publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
         }}
       />
-      <article className="g-guide">
-        <header className="g-guide-hero">
+      <article className={`g-guide g-guide--${category}`}>
+        <header className="g-guide-hero" data-nav-clear>
           <div className="g-wrap">
             <div className="g-guide-heading">
-              <Link className="g-link" to={`${ROUTES.blog}#${category}`}>
+              <Link className="g-link" to={`${ROUTES.blog}#${category}`} viewTransition>
                 Back to the blog
               </Link>
               <h1>{title}</h1>
@@ -64,7 +65,14 @@ export default function BlogArticlePage() {
                 By <Link to={ROUTES.about}>The Game Hour team</Link>
               </p>
             </div>
-            <BlogCover cover={cover} sizes="(max-width: 800px) 100vw, 46vw" eager />
+            <div className="g-guide-cover">
+              <BlogCover
+                cover={cover}
+                sizes="(max-width: 800px) 92vw, (max-width: 1600px) 43vw, 660px"
+                eager
+                transitionName={moving ? 'g-card' : undefined}
+              />
+            </div>
           </div>
         </header>
 

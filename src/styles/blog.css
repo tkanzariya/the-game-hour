@@ -1,6 +1,79 @@
+.g-top.g-blog-top {
+  min-height: clamp(28rem, 46vw, 39rem);
+}
+
+.g-top.g-blog-top > .g-photo {
+  inset: 0 0 auto auto;
+  width: 78%;
+  object-position: 62% center;
+}
+
+.g-top.g-blog-top::after {
+  background:
+    linear-gradient(180deg, rgb(9 16 34 / 0.67), transparent 26%, rgb(9 16 34 / 0.51)),
+    linear-gradient(
+      90deg,
+      var(--ink-deep) 19%,
+      rgb(9 16 34 / 0.93) 33%,
+      rgb(9 16 34 / 0.18) 78%
+    );
+}
+
+.g-blog-top .g-wrap {
+  padding-block: clamp(7.5rem, 10vw, 10rem) clamp(2.75rem, 6vw, 5rem);
+}
+
+.g-top.g-blog-top h1 {
+  max-width: 12ch;
+  font-size: clamp(3.5rem, 8.6vw, 8.5rem);
+  text-wrap: initial;
+}
+
+.g-blog-top .g-top-sub {
+  max-width: 30rem;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  text-wrap: initial;
+}
+
+.g-blog-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+
+.g-blog-jump a {
+  display: inline-grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 4px;
+  padding-inline: 1rem;
+  font-weight: 700;
+  transition:
+    background-color 0.24s var(--ease),
+    color 0.24s var(--ease);
+}
+
+.g-blog-jump a:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink-deep);
+}
+
 .g-blog-list {
   max-width: 87rem;
   padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.g-blog-list #birthday,
+.g-guide--birthday {
+  --blog-accent: var(--gold);
+}
+
+.g-blog-list #corporate,
+.g-guide--corporate {
+  --blog-accent: var(--teal);
 }
 
 .g-blog-list section + section {
@@ -20,34 +93,123 @@
 }
 
 .g-blog-card {
-  display: grid;
-  gap: 0.7rem;
+  --card-rise: 0px;
+  --cover-zoom: 1;
+  --arrow-shift: 0px;
+  --card-border: var(--line);
+  --arrow-background: transparent;
+
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border: 1px solid var(--card-border);
+  background: var(--paper);
   color: var(--ink);
+  transform: translateY(var(--card-rise));
+  transition:
+    transform 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+
+.g-blog-card-media {
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: var(--mist);
 }
 
 .g-blog-card .g-photo {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
+  height: 100%;
+  transform: scale(var(--cover-zoom));
+  transition: transform 0.9s var(--ease);
+}
+
+.g-blog-card-body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.8rem;
+  padding: clamp(1.05rem, 2vw, 1.6rem);
 }
 
 .g-blog-card h3 {
   font-size: clamp(1.45rem, 2.5vw, 2.05rem);
 }
 
-.g-blog-card:hover h3 {
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-underline-offset: 0.14em;
-}
-
 .g-blog-card p {
   color: var(--text);
 }
 
+.g-blog-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.g-blog-card-action svg {
+  box-sizing: content-box;
+  padding: 0.4rem;
+  background: var(--arrow-background);
+  transform: translateX(var(--arrow-shift));
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.4s var(--ease);
+}
+
+.g-blog-card:focus-visible {
+  --card-rise: -3px;
+  --cover-zoom: 1.055;
+  --arrow-shift: 3px;
+  --card-border: var(--ink);
+  --arrow-background: var(--blog-accent);
+}
+
+@media (hover: hover) {
+  .g-blog-card:hover {
+    --card-rise: -4px;
+    --cover-zoom: 1.055;
+    --arrow-shift: 3px;
+    --card-border: var(--ink);
+    --arrow-background: var(--blog-accent);
+  }
+}
+
+.g-blog-card:active {
+  --card-rise: 0px;
+  --cover-zoom: 1.025;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .g-blog-card-media .g-photo {
+      height: 106%;
+      animation: g-blog-drift linear both;
+      animation-timeline: view();
+    }
+
+    @keyframes g-blog-drift {
+      from {
+        translate: 0 -5%;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-blog-card,
+  .g-blog-card .g-photo,
+  .g-blog-card-action svg {
+    transform: none;
+  }
+}
+
 .g-guide-hero {
-  background: var(--mist);
+  background: linear-gradient(120deg, var(--ink-deep), var(--ink));
+  color: #ebeff9;
 }
 
 .g-guide-hero .g-wrap {
@@ -61,8 +223,17 @@
 
 .g-guide-heading h1 {
   margin-block: 1rem 1.25rem;
+  color: #fff;
   font-size: clamp(2.9rem, 5.9vw, 6.2rem);
   text-wrap: initial;
+}
+
+.g-guide-heading > .g-link {
+  color: var(--blog-accent);
+}
+
+.g-guide-cover {
+  border-block-end: 0.5rem solid var(--blog-accent);
 }
 
 .g-guide-hero .g-photo {
@@ -78,7 +249,7 @@
 }
 
 .g-guide-byline a {
-  color: var(--ink);
+  color: #fff;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -122,6 +293,16 @@
 }
 
 @media (max-width: 800px) {
+  .g-top.g-blog-top > .g-photo {
+    width: 100%;
+  }
+
+  .g-top.g-blog-top::after {
+    background:
+      linear-gradient(180deg, rgb(9 16 34 / 0.5), rgb(9 16 34 / 0.83)),
+      linear-gradient(90deg, rgb(9 16 34 / 0.65), transparent);
+  }
+
   .g-guide-hero .g-wrap {
     grid-template-columns: minmax(0, 1fr);
   }

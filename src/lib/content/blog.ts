@@ -15,7 +15,10 @@ export const blogCategories = {
 
 export type BlogCategory = keyof typeof blogCategories
 
-export type BlogCoverImage = { alt: string } & ({ slot: string } | { src: string })
+export type BlogCoverImage = { alt: string; preview: string } & (
+  | { slot: string }
+  | { src: string; medium: string }
+)
 
 export type BlogArticle = {
   slug: string
@@ -47,6 +50,7 @@ export const blogArticles: BlogArticle[] = [
       'Between school, travel and a busy week, chances to move together can be easy to miss. A birthday is one afternoon when children already have a room full of friends. Hosted active play gives them something enjoyable to do with that time, whether the party is in an Ahmedabad clubhouse, a garden or a banquet hall.',
     cover: {
       slot: 'birthday-games-gallery-3',
+      preview: '/blog-images/active-play-480.webp',
       alt: 'Families gathering for an outdoor Game Hour birthday celebration',
     },
     sections: [
@@ -90,6 +94,7 @@ export const blogArticles: BlogArticle[] = [
       'A birthday can bring school friends, cousins and neighbours into the same room. When children arrive in familiar groups, the first conversation across those groups can be awkward. Shared play gives a child a reason to approach someone new and a topic they already have in common.',
     cover: {
       slot: 'birthday-games-gallery-1',
+      preview: '/blog-images/kids-connect-480.webp',
       alt: 'Children playing together at an indoor Game Hour birthday party',
     },
     sections: [
@@ -133,6 +138,8 @@ export const blogArticles: BlogArticle[] = [
       'At a family birthday, preschoolers, older cousins and teens can all be part of the same guest list. Some children want a turn straight away. Others like to watch or stay with someone familiar first. An inclusive birthday makes room for those different starting points so more guests can share in the celebration.',
     cover: {
       src: '/blog-images/inclusive-birthday.webp',
+      preview: '/blog-images/inclusive-birthday-480.webp',
+      medium: '/blog-images/inclusive-birthday-800.webp',
       alt: 'Illustration of a child being welcomed into a mixed-age birthday group',
     },
     sections: [
@@ -176,6 +183,7 @@ export const blogArticles: BlogArticle[] = [
       'A capable team can still struggle when work passes between people. Sales has the customer context, operations has the capacity picture, and both are working against a deadline. A hosted team-building session gives colleagues a shared experience they can use to talk about how they exchange information and make decisions.',
     cover: {
       slot: 'corporate-games-slider-1',
+      preview: '/blog-images/teamwork-480.webp',
       alt: 'Game Hour facilitators with a group at an indoor corporate team event',
     },
     sections: [
@@ -219,6 +227,8 @@ export const blogArticles: BlogArticle[] = [
       'A lead can leave a meeting confident that the priorities are clear, while the people doing the work leave with different ideas of what comes first. When that happens repeatedly, an offsite can offer a shared starting point for talking about instructions, feedback and what to do when the plan changes.',
     cover: {
       src: '/blog-images/managers-and-teams.webp',
+      preview: '/blog-images/managers-and-teams-480.webp',
+      medium: '/blog-images/managers-and-teams-800.webp',
       alt: 'Illustration of a manager and coworkers listening to each other at the same table',
     },
     sections: [
@@ -262,6 +272,7 @@ export const blogArticles: BlogArticle[] = [
       'When a team misses targets repeatedly, another push for energy can land badly. People may be discouraged, unclear about priorities or working with constraints they’ve already raised. A well-timed team event can create space for the group to reconnect, especially when leaders are ready to follow it with practical changes.',
     cover: {
       slot: 'corporate-games-slider-3',
+      preview: '/blog-images/team-morale-480.webp',
       alt: 'A group celebrating together at an outdoor Game Hour corporate event',
     },
     sections: [
