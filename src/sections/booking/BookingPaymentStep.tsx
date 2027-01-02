@@ -1,11 +1,18 @@
+import { useEffect, useRef, useState } from 'react'
 import { FileDropzone } from '@/components/booking'
+import { upiPayLink, useCopy, useQrImage } from '@/hooks/useUpi'
 import { getBookingFormContent } from '@/lib/booking/api'
 import { BookingProblem, type BookingProblemInfo } from './BookingProblem'
+import { UploadProgress } from './UploadProgress'
+
+/** Set when the payer leaves to pay, so the upload is waiting for them when they come back. */
+const PAYING_KEY = 'tgh-paying'
 
 type BookingPaymentStepProps = {
   screenshot: File | null
   error?: string
   submitting?: boolean
+  sent?: number
   problem?: BookingProblemInfo | null
   onScreenshotChange: (file: File | null) => void
   onPrevious: () => void
@@ -16,15 +23,40 @@ export function BookingPaymentStep({
   screenshot,
   error,
   submitting,
+  sent = 0,
   problem,
   onScreenshotChange,
   onPrevious,
   onSubmit,
 }: BookingPaymentStepProps) {
   const { payment } = getBookingFormContent()
-  const upiQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
-    `upi://pay?pa=${payment.upiId}&pn=${encodeURIComponent(payment.upiPayeeName)}`,
-  )}`
+  const link = upiPayLink(payment.upiId, payment.upiPayeeName)
+  const qr = useQrImage(link)
+  const { copy, label } = useCopy()
+  const uploadRef = useRef<HTMLElement>(null)
+  const [returned, setReturned] = useState(false)
+  const attached = screenshot !== null
+
+  function leaveToPay() {
+    sessionStorage.setItem(PAYING_KEY, '1')
+  }
+
+  useEffect(() => {
+    // Back from the payment app: either the tab was kept, or the phone reloaded it.
+    const welcomeBack = () => {
+      if (document.visibilityState !== 'visible') return
+      if (attached || !sessionStorage.getItem(PAYING_KEY)) return
+      sessionStorage.removeItem(PAYING_KEY)
+      setReturned(true)
+      uploadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    const timer = window.setTimeout(welcomeBack, 400)
+    document.addEventListener('visibilitychange', welcomeBack)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', welcomeBack)
+    }
+  }, [attached])
 
   return (
     <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
@@ -41,19 +73,44 @@ export function BookingPaymentStep({
               {payment.title}
             </h2>
             <p className="text-sm leading-relaxed opacity-90">{payment.intro}</p>
-            <img
-              src={upiQrUrl}
-              alt={`UPI QR code for ${payment.upiId}`}
-              width={220}
-              height={220}
-              className="rounded-box h-auto w-full max-w-[220px] bg-base-100 p-2"
-            />
+            {/* Phones and tablets only: a computer has no UPI app to open. */}
+            <a
+              className="btn btn-secondary btn-lg w-full pointer-fine:hidden"
+              href={link}
+              onClick={leaveToPay}
+            >
+              Pay with UPI app
+            </a>
+            <p className="text-sm leading-relaxed pointer-fine:hidden">
+              If your app declines the payment, copy the UPI ID and pay from inside the
+              app.
+            </p>
             <p className="w-full min-w-0 text-sm break-all">
               UPI ID:{' '}
               <span className="font-heading font-semibold select-all">
                 {payment.upiId}
               </span>
             </p>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                leaveToPay()
+                void copy(payment.upiId)
+              }}
+            >
+              {label(payment.upiId, 'Copy UPI ID')}
+            </button>
+            <p className="text-sm opacity-90">Or scan this code from another screen.</p>
+            <div className="rounded-box aspect-square w-full max-w-[220px] bg-base-100 p-2">
+              {qr ? (
+                <img
+                  src={qr}
+                  alt={`UPI QR code for ${payment.upiId}`}
+                  className="w-full"
+                />
+              ) : null}
+            </div>
             <div className="divider my-1 w-full text-xs uppercase">
               Or bank transfer
             </div>
@@ -94,8 +151,18 @@ export function BookingPaymentStep({
             </div>
           </section>
 
-          <section className="card card-border min-w-0 overflow-hidden bg-base-100">
+          <section
+            ref={uploadRef}
+            className={`card card-border min-w-0 overflow-hidden bg-base-100 ${
+              returned && !screenshot ? 'border-secondary border-4' : ''
+            }`}
+          >
             <div className="card-body min-w-0 p-4 sm:p-6">
+              {returned && !screenshot ? (
+                <p className="font-heading text-lg font-semibold">
+                  Paid? Add your screenshot.
+                </p>
+              ) : null}
               <FileDropzone
                 id="payment_screenshot"
                 label="Payment screenshot"
@@ -118,12 +185,13 @@ export function BookingPaymentStep({
       ) : null}
 
       <form
-        className="bg-base-100 sticky bottom-0 z-50 flex flex-col gap-3 py-3 sm:flex-row sm:justify-center"
+        className="bg-base-100 sticky bottom-0 z-50 flex flex-col gap-3 py-3 sm:flex-row sm:flex-wrap sm:justify-center"
         onSubmit={(e) => {
           e.preventDefault()
           onSubmit()
         }}
       >
+        {submitting ? <UploadProgress sent={sent} /> : null}
         <button
           type="button"
           className="btn btn-lg sm:min-w-40"

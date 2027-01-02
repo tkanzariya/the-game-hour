@@ -50,7 +50,8 @@ function fixAssetRefs(html, pagePath) {
     if (existing.has(name)) return ref
     const hashed = /-([A-Za-z0-9_-]{8}\.[A-Za-z0-9]+)$/.exec(name)
     const twin = hashed && files.find((file) => file.endsWith(`-${hashed[1]}`))
-    if (!twin) throw new Error(`Prerender: ${pagePath} refers to a missing file: ${ref}`)
+    if (!twin)
+      throw new Error(`Prerender: ${pagePath} refers to a missing file: ${ref}`)
     return `/assets/${twin}`
   })
 }
@@ -133,7 +134,10 @@ try {
 
   fs.writeFileSync(
     path.join(dist, 'sitemap.xml'),
-    buildSitemap(server.siteUrl, server.prerenderPages),
+    buildSitemap(
+      server.siteUrl,
+      server.prerenderPages.filter((page) => !page.unlisted),
+    ),
   )
 
   // Tell Apache which clean URLs have a prerendered file.

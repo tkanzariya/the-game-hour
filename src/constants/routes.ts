@@ -10,6 +10,7 @@ export const ROUTES = {
   contact: '/contact',
   book: '/book',
   coachRegistration: '/coach-registration',
+  pay: '/pay',
   bookSocial: '/book/social',
   bookCorporate: '/book/corporate',
   ops: '/admin/dashboard',

@@ -21,7 +21,7 @@
   },
   "payment": {
     "title": "Complete your advance payment",
-    "intro": "Please complete the advance payment using the QR code below for the agreed amount.",
+    "intro": "Please pay the agreed advance amount by UPI or bank transfer.",
     "screenshotRequired": "After making the payment, upload a screenshot of the successful payment below. Your booking will be submitted only after the payment screenshot is uploaded.",
     "help": "Need help with the payment amount? Contact Vijay Kanzariya at +91 99240 07700",
     "helpPhone": "+919924007700",
@@ -34,7 +34,7 @@
       "ifsc": "SBIN0000362"
     },
     "steps": [
-      { "title": "Pay", "body": "Scan the QR code and complete the advance payment." },
+      { "title": "Pay", "body": "Tap Pay with UPI app, copy the UPI ID or scan the QR code, then pay the advance." },
       {
         "title": "Screenshot",
         "body": "Take a screenshot showing the successful payment."

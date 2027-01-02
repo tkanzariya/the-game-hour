@@ -10,6 +10,7 @@ import GalleryPage from '@/pages/GalleryPage'
 import ContactPage from '@/pages/ContactPage'
 import BookingPage from '@/pages/BookingPage'
 import CoachRegistrationPage from '@/pages/CoachRegistrationPage'
+import PayPage from '@/pages/PayPage'
 import GameLibraryPage from '@/pages/GameLibraryPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import DesignPreviewPage from '@/pages/DesignPreviewPage'
@@ -73,6 +74,7 @@ export const publicRoutes: RouteObject[] = [
       { path: ROUTES.contact.slice(1), element: <ContactPage /> },
       { path: 'book', element: <BookingPage /> },
       { path: ROUTES.coachRegistration.slice(1), element: <CoachRegistrationPage /> },
+      { path: ROUTES.pay.slice(1), element: <PayPage /> },
       {
         path: 'book/social',
         element: (

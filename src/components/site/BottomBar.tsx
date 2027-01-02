@@ -6,7 +6,8 @@ import { getContactInfo } from '@/lib/content/company'
 /** Phones: book, WhatsApp or call from anywhere. Hidden on the form pages, where it would cover the form. */
 export function BottomBar() {
   const { pathname } = useLocation()
-  if (isBookingPath(pathname) || pathname === ROUTES.coachRegistration) return null
+  const formPage = pathname === ROUTES.coachRegistration || pathname === ROUTES.pay
+  if (isBookingPath(pathname) || formPage) return null
 
   const contact = getContactInfo()
   return (

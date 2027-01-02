@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { FieldShell } from './FormFields'
 import { cn } from '@/utils/cn'
 
@@ -21,7 +21,7 @@ export function FileDropzone({
   file,
   onChange,
   accept = 'image/jpeg,image/png,image/webp',
-  hint = 'JPG, PNG, or WEBP. Tap Choose file or drop an image here.',
+  hint = 'Pick the screenshot from your photos.',
 }: FileDropzoneProps) {
   const autoId = useId()
   const id = idProp ?? autoId
@@ -62,16 +62,18 @@ export function FileDropzone({
         />
         <button
           type="button"
-          className="btn btn-block"
+          className={cn('btn btn-block btn-lg', !file && 'btn-primary')}
           onClick={() => inputRef.current?.click()}
         >
-          {file ? 'Replace file' : 'Choose file'}
+          {file ? 'Change screenshot' : 'Add payment screenshot'}
         </button>
-        <p className="mt-2 text-sm leading-snug break-words text-base-content/70">
-          {file
-            ? `${file.name} · ${(file.size / 1024).toFixed(0)} KB`
-            : hint}
-        </p>
+        {file ? (
+          <Preview file={file} />
+        ) : (
+          <p className="mt-2 text-center text-sm leading-snug text-base-content/70">
+            {hint}
+          </p>
+        )}
       </div>
       {file ? (
         <button
@@ -82,9 +84,30 @@ export function FileDropzone({
             if (inputRef.current) inputRef.current.value = ''
           }}
         >
-          Remove file
+          Remove screenshot
         </button>
       ) : null}
     </FieldShell>
+  )
+}
+
+/** The chosen image, so a wrong one is noticed before it is sent. */
+function Preview({ file }: { file: File }) {
+  const show = useCallback(
+    (image: HTMLImageElement | null) => {
+      if (!image) return
+      const url = URL.createObjectURL(file)
+      image.src = url
+      return () => URL.revokeObjectURL(url)
+    },
+    [file],
+  )
+
+  return (
+    <img
+      ref={show}
+      alt="The screenshot you chose"
+      className="mx-auto mt-3 max-h-72 w-auto max-w-full border border-base-300"
+    />
   )
 }

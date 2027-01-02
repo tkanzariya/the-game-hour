@@ -1051,6 +1051,72 @@ body:has(.site) {
     transform: translateX(1rem);
   }
 }
+.g-pay-in {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(3.5rem, 7vw, 7rem);
+  align-items: start;
+  max-width: 76rem;
+}
+.g-pay h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+}
+.g-pay-id {
+  margin-bottom: 1.25rem;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.g-pay ol {
+  margin-block: 2rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+.g-pay li {
+  margin-bottom: 0.5rem;
+}
+.g-pay .g-upi-app {
+  display: none;
+}
+@media (pointer: coarse) {
+  .g-pay .g-upi-app {
+    display: inline-flex;
+  }
+}
+.g-pay-qr {
+  width: min(100%, 16rem);
+  aspect-ratio: 1;
+  margin-block: 1.25rem 3.5rem;
+  border: 1px solid var(--line);
+}
+.g-pay-qr img {
+  width: 100%;
+}
+.g-pay dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.875rem;
+}
+.g-pay dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1rem;
+  color: var(--ink);
+  font-weight: 650;
+  text-align: right;
+  user-select: text;
+}
+.g-pay button.g-link {
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
 .g-cols {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

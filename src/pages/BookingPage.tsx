@@ -13,6 +13,12 @@ import {
 import { trackEvent } from '@/lib/analytics/google'
 import { getBookingTitle, submitBooking } from '@/lib/booking/api'
 import { supportWhatsAppUrl } from '@/lib/booking/support'
+import { shrinkImage } from '@/lib/booking/shrink-image'
+import {
+  clearBookingDraft,
+  readBookingDraft,
+  saveBookingDraft,
+} from '@/lib/booking/draft'
 import {
   emptyBookingDetails,
   parseEventCategory,
@@ -34,14 +40,18 @@ export default function BookingPage() {
     new URLSearchParams(location.search).get('category'),
   )
   const [category, setCategory] = useState<EventCategory | null>(categoryFromUrl)
-  const [step, setStep] = useState<1 | 2>(1)
-  const [details, setDetails] = useState<BookingDetails>(() =>
-    emptyBookingDetails(categoryFromUrl ?? 'social'),
+  const [draft] = useState(() =>
+    categoryFromUrl ? readBookingDraft(categoryFromUrl) : null,
+  )
+  const [step, setStep] = useState<1 | 2>(draft?.step ?? 1)
+  const [details, setDetails] = useState<BookingDetails>(
+    () => draft?.details ?? emptyBookingDetails(categoryFromUrl ?? 'social'),
   )
   const [errors, setErrors] = useState<BookingFieldErrors>({})
   const [screenshot, setScreenshot] = useState<File | null>(null)
   const [screenshotError, setScreenshotError] = useState<string | undefined>()
   const [submitting, setSubmitting] = useState(false)
+  const [sent, setSent] = useState(0)
   const [problem, setProblem] = useState<BookingProblemInfo | null>(null)
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
   const [bookingId, setBookingId] = useState<string | number | null>(null)
@@ -59,6 +69,13 @@ export default function BookingPage() {
       prev.event_category === category ? prev : emptyBookingDetails(category),
     )
   }, [category])
+
+  useEffect(() => {
+    if (bookingId !== null) clearBookingDraft()
+    else if (category && details.event_category === category) {
+      saveBookingDraft({ details, step })
+    }
+  }, [bookingId, category, details, step])
 
   const title = getBookingTitle(category)
   const seoPath = category ? `${ROUTES.book}?category=${category}` : ROUTES.book
@@ -135,9 +152,14 @@ export default function BookingPage() {
     }
     setScreenshotError(undefined)
     setSubmitting(true)
+    setSent(0)
     const submitted = { ...details, event_category: category }
     try {
-      const result = await submitBooking(submitted, screenshot)
+      const result = await submitBooking(
+        submitted,
+        await shrinkImage(screenshot),
+        setSent,
+      )
       if (!result.ok) {
         const fields = result.fields ?? {}
         const detailFields = Object.keys(fields).filter(
@@ -253,6 +275,7 @@ export default function BookingPage() {
                     screenshot={screenshot}
                     error={screenshotError}
                     submitting={submitting}
+                    sent={sent}
                     problem={problem}
                     onScreenshotChange={(file) => {
                       setScreenshot(file)

@@ -108,9 +108,34 @@ function reportProblem(
   }
 }
 
+type Reply = { status: number; text: string }
+
+/** XMLHttpRequest because fetch cannot say how much of an upload has gone. */
+function upload(
+  url: string,
+  body: FormData,
+  onProgress?: (sent: number) => void,
+): Promise<Reply> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('POST', url)
+    request.timeout = SUBMIT_TIMEOUT_MS
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total)
+    }
+    request.upload.onload = () => onProgress?.(1)
+    request.onload = () =>
+      resolve({ status: request.status, text: request.responseText })
+    request.ontimeout = () => reject(new DOMException('Timed out', 'TimeoutError'))
+    request.onerror = request.onabort = () => reject(new Error('Network error'))
+    request.send(body)
+  })
+}
+
 export async function submitBooking(
   details: BookingDetails,
   screenshot: File,
+  onProgress?: (sent: number) => void,
 ): Promise<BookingSubmitResult> {
   const form = new FormData()
   form.append(
@@ -124,20 +149,11 @@ export async function submitBooking(
   form.append('payment_screenshot', screenshot)
 
   const screenshotKb = Math.round(screenshot.size / 1024)
-  const controller = new AbortController()
-  const timer = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS)
-
-  let res: Response
-  let raw: string
+  let res: Reply
   try {
-    res = await fetch(BOOKINGS_URL, {
-      method: 'POST',
-      body: form,
-      signal: controller.signal,
-    })
-    raw = await res.text()
+    res = await upload(BOOKINGS_URL, form, onProgress)
   } catch (err) {
-    const timedOut = err instanceof DOMException && err.name === 'AbortError'
+    const timedOut = err instanceof DOMException && err.name === 'TimeoutError'
     const failure: BookingFailure = {
       ok: false,
       kind: timedOut ? 'timeout' : 'network',
@@ -147,9 +163,8 @@ export async function submitBooking(
     }
     reportProblem(failure, details, { screenshotKb })
     return failure
-  } finally {
-    window.clearTimeout(timer)
   }
+  const raw = res.text
 
   let data: ServerReply | null
   try {
@@ -175,7 +190,7 @@ export async function submitBooking(
     return failure
   }
 
-  if (!res.ok || !data.ok) {
+  if (res.status < 200 || res.status >= 300 || !data.ok) {
     const kind = SERVER_KINDS.includes(data.kind as BookingFailureKind)
       ? (data.kind as BookingFailureKind)
       : 'validation'
