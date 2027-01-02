@@ -67,8 +67,8 @@
       "intro": {
         "headline": "A party that runs itself.",
         "paragraphs": [
-          "Tell us who is turning what age, and who is coming. We put together rounds that suit them: short team games for little ones, proper contests for teens, and a few that get the parents out of their chairs.",
-          "Our host runs it from the first game to the last, so you can watch, join in or cut the cake."
+          "Tell us who is turning what age, and who is coming. We put together party games for kids, teens and adults: short team games for little ones, proper contests for teens, and a few that get the parents out of their chairs.",
+          "Our game host runs the party from the first game to the last, so you can watch, join in or cut the cake."
         ]
       },
       "sellingPoints": [
@@ -88,7 +88,7 @@
           "icon": "users"
         },
         {
-          "title": "A host for the whole party",
+          "title": "A game host for the whole party",
           "description": "They explain the rules, keep score and keep things moving.",
           "icon": "user-tie"
         },
@@ -152,7 +152,7 @@
         "headline": "Teams that play together.",
         "paragraphs": [
           "People who share an office do not always share a conversation. Put them on the same side of a game and that changes in one round.",
-          "We run games for offsites, annual days, conferences and wellness weeks. You tell us what the day is for, and we pick games that fit it."
+          "We run team building activities and games for employees at offsites, annual days, conferences and wellness weeks. You tell us what the day is for, and we pick games that fit it."
         ]
       },
       "sellingPoints": [
@@ -172,7 +172,7 @@
           "icon": "comments"
         },
         {
-          "title": "Hosts who keep time",
+          "title": "Game hosts who keep time",
           "description": "We fit your schedule, run every round and finish when you need us to.",
           "icon": "user-tie"
         },
@@ -217,7 +217,7 @@
         "color": "blue"
       },
       "practical": {
-        "headline": "Team building games in Ahmedabad and across Gujarat.",
+        "headline": "Team building activities in Ahmedabad and across Gujarat.",
         "where": "At your office, hotel, resort or offsite venue."
       },
       "related": ["bollywood-games", "traditional-games", "school-and-collage-event"]
@@ -235,8 +235,8 @@
       "intro": {
         "headline": "No awkward first hour.",
         "paragraphs": [
-          "Family reunions, housewarmings, a street full of neighbours or a group of old friends. The first game gets people talking, and it gets louder from there.",
-          "Our host brings a list of games and changes it as the group warms up."
+          "Family reunions and get-togethers, housewarmings, kitty parties, a street full of neighbours or a group of old friends. The first game gets people talking, and it gets louder from there.",
+          "Our game host brings a list of games and changes it as the group warms up."
         ]
       },
       "sellingPoints": [
@@ -301,7 +301,7 @@
         "color": "purple"
       },
       "practical": {
-        "headline": "Get-together games in Ahmedabad and across Gujarat.",
+        "headline": "Family and kitty party games in Ahmedabad and across Gujarat.",
         "where": "At your venue: a living room, a terrace, a small hall or the common plot."
       },
       "related": ["wedding-or-haldi-games", "birthday-games", "bollywood-games"]
@@ -404,7 +404,7 @@
         "headline": "Every student gets a turn.",
         "paragraphs": [
           "A sports day has a hundred moving parts. We plan the schedule, run the races and games, and keep the score, so teachers can cheer for their students.",
-          "For fests, freshers and farewells we bring the same order with a lot more noise."
+          "For school carnivals, college fests, freshers and farewells we bring the same order with a lot more noise."
         ]
       },
       "sellingPoints": [
@@ -464,7 +464,7 @@
         "color": "teal"
       },
       "practical": {
-        "headline": "School and college events in Ahmedabad and across Gujarat.",
+        "headline": "School carnivals and college fests in Ahmedabad and across Gujarat.",
         "where": "On your campus: the ground, the hall or the quadrangle."
       },
       "related": ["game-festival", "traditional-games", "corporate-games"]
@@ -483,7 +483,7 @@
         "headline": "Two families, one game.",
         "paragraphs": [
           "Half the guests have never met the other half. A tug of war between the bride’s side and the groom’s side fixes that quickly.",
-          "We host games at haldi, mehendi, sangeet and receptions, fitted around the rituals and the food."
+          "We host games at haldi, mehendi, sangeet and receptions, for the bride and groom, the family and the guests, fitted around the rituals and the food."
         ]
       },
       "sellingPoints": [
@@ -543,7 +543,7 @@
         "color": "gold"
       },
       "practical": {
-        "headline": "Haldi and wedding games in Ahmedabad and across Gujarat.",
+        "headline": "Haldi, sangeet and wedding games in Ahmedabad and across Gujarat.",
         "where": "At your venue: the lawn, the banquet hall or the family home."
       },
       "related": ["bollywood-games", "social-gathering-games", "traditional-games"]
